@@ -2,7 +2,7 @@
 
 **Clear the fog. Find the next frontier.**
 
-[Play at Monterro](https://frostlinjen-27-nord.monterro-0589.chatgpt.site) · [Watch the delivery](https://frostlinjen-27-nord.monterro-0589.chatgpt.site/?delivery=1)
+**[Play Frostline 2027](https://frostline2027.per-hassle-1b0.workers.dev/)** · [Play at Monterro](https://frostlinjen-27-nord.monterro-0589.chatgpt.site) · [Watch the delivery](https://frostlinjen-27-nord.monterro-0589.chatgpt.site/?delivery=1)
 
 A browser-based winter strategy game. Command a squad from above or zoom into a tank and drive it yourself. Look for the checkered rocket at 01:00. The skunk drops three upgrades every two minutes after that first visit.
 
