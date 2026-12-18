@@ -45,4 +45,8 @@ The build produces `dist/server/index.js`. The Worker serves the game and handle
 - `client/score.js` — adaptive Web Audio music
 - `armor.py` — optional Blender generator for the included `client/armor.js` mesh
 
-The Three.js license applies to the bundled library. Keep the game and Monterro artwork private.
+The Three.js license applies to the bundled library. The game and poster are separate works.
+
+## Original history
+
+The repository includes all nine original commits in `frostline-history.bundle`. To inspect them in a separate checkout, run `git clone -b main ./frostline-history.bundle frostline-original`.
