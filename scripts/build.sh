@@ -7,8 +7,7 @@ cd "$project_root"
 node scripts/assemble.mjs
 
 rm -rf "$dist_root"
-mkdir -p "$dist_root/server" "$dist_root/.openai"
+mkdir -p "$dist_root/server"
 cp "$project_root/worker/index.js" "$dist_root/server/index.js"
-cp "$project_root/.openai/hosting.json" "$dist_root/.openai/hosting.json"
 
 echo "Built $dist_root"
