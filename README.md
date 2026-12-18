@@ -1,0 +1,48 @@
+# Frostline 2027
+
+**Clear the fog. Find the next frontier.**
+
+[Play at Monterro](https://frostlinjen-27-nord.monterro-0589.chatgpt.site) · [Watch the delivery](https://frostlinjen-27-nord.monterro-0589.chatgpt.site/?delivery=1)
+
+A browser-based winter strategy game. Command a squad from above or zoom into a tank and drive it yourself. Look for the checkered rocket at 01:00. The skunk drops three upgrades every two minutes after that first visit.
+
+<img src="artwork/frostline-2027.png" alt="Frostline 2027 poster" width="360">
+
+## Play
+
+- **Solo** — Destroy the enemy HQ or scale two companies and integrate an add-on while defending your base.
+- **Co-op** — Share a base, army and production budget against the AI.
+- **Free for all** — Each commander gets an independent base, army, power grid and budget. The first rival starts the game. Late arrivals get 25 seconds of building protection. The last HQ standing wins.
+
+Open **Multiplayer**, create a room and share its code. Keep the host tab open. Guests connect through WebRTC when available, with a server relay as fallback. The host simulates the match. The practical player limit depends on the host device and connection.
+
+Select a unit and tap terrain to move or an enemy to attack. Drag to pan and pinch or scroll to zoom. Use **FPV** to drive. Open **?** for the field manual.
+
+## Local development
+
+Use Node.js 24 and Bash. Three.js and its license are included under `client/`. No package installation is required.
+
+For a quick single-player preview, run `python3 -m http.server 8080 --bind 127.0.0.1 --directory client` and open [localhost](http://127.0.0.1:8080). Multiplayer requires the Worker and its database.
+
+Run the checks and build from the repository root.
+
+```sh
+node score-test.cjs
+node test.mjs
+node simulation.cjs
+bash scripts/build.sh
+node scripts/validate-artifact.mjs
+```
+
+The build produces `dist/server/index.js`. The Worker serves the game and handles `/sync` using a D1 binding named `DB`. The hosting manifest points to the original project. Use a separate binding and project for independent deployments.
+
+## Source map
+
+- `client/game.js` — rendering, camera, combat, AI, economy and base ownership
+- `client/network.js` and `worker/relay.mjs` — rooms, commands, snapshots and relay
+- `client/frontier.js` — tutorial, objectives and multiplayer HUD
+- `client/supply.js` — rocket, courier and supply drops
+- `client/score.js` — adaptive Web Audio music
+- `armor.py` — optional Blender generator for the included `client/armor.js` mesh
+
+The Three.js license applies to the bundled library. Keep the game and Monterro artwork private.
