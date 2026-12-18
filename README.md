@@ -2,7 +2,7 @@
 
 **Clear the fog. Find the next frontier.**
 
-**[Play Frostline 2027](https://frostline2027.per-hassle-1b0.workers.dev/)** · [Watch the delivery](https://frostline2027.per-hassle-1b0.workers.dev/?delivery=1)
+**[Play Frostline 2027](https://frostline.phasslefy.com/)** · [Watch the delivery](https://frostline.phasslefy.com/?delivery=1)
 
 A browser-based winter strategy game. Command a squad from above or zoom into a tank and drive it yourself. Look for the checkered rocket at 01:00. The skunk drops three upgrades every two minutes after that first visit.
 
@@ -39,6 +39,10 @@ The build produces `dist/server/index.js`. The Worker serves the game and handle
 ## Cloudflare deployment
 
 Every push to `main` runs the tests and deploys the game, delivery preview and multiplayer relay together on Cloudflare Workers. Pull requests run checks only. The workflow uses `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` from GitHub Actions secrets. `scripts/cloudflare.mjs` configures Wrangler and provisions the D1 database on the first deployment.
+
+The production address is `frostline.phasslefy.ai`. The links above use `frostline.phasslefy.com`. Both that address and the original Workers URL forward visitors to [the primary game](https://frostline.phasslefy.ai/) or [the delivery preview](https://frostline.phasslefy.ai/?delivery=1) once the primary site responds over HTTPS. If it is unavailable or you have already started playing, the game stays on the address you opened. Keep both custom domains attached to the `frostline2027` Worker in Cloudflare.
+
+To resume a world hosted on the original Workers address, open [the original game](https://frostline2027.per-hassle-1b0.workers.dev/?legacy=1) in the same browser and choose **Multiplayer → Resume last world**. The host key stays in that browser.
 
 ## Source map
 
