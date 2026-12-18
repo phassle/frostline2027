@@ -1,0 +1,75 @@
+name: Frostline CI and Cloudflare deployment
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test game, multiplayer and music
+        run: |
+          node score-test.cjs
+          node test.mjs
+          node simulation.cjs
+      - name: Build and verify Worker
+        run: |
+          bash scripts/build.sh
+          node scripts/validate-artifact.mjs
+          npm install --prefix "$RUNNER_TEMP/cf" --ignore-scripts --no-audit --no-fund wrangler@4.176.0
+          PATH="$RUNNER_TEMP/cf/node_modules/.bin:$PATH" node scripts/cloudflare.mjs --dry-run
+
+  publish:
+    needs: verify
+    if: github.repository == 'phassle/frostline2027' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: frostline-cloudflare-production
+      cancel-in-progress: false
+    steps:
+      - name: Check Cloudflare configuration
+        id: config
+        env:
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$ACCOUNT" ] || [ -z "$TOKEN" ]; then
+            echo "::warning::Deployment skipped. Add CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN under Actions secrets and run this workflow again."
+            echo "Deployment skipped. Add both Cloudflare secrets and run the workflow again." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.config.outputs.ready == 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: steps.config.outputs.ready == 'true'
+        with:
+          node-version: '24'
+      - name: Build release
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          bash scripts/build.sh
+          npm install --prefix "$RUNNER_TEMP/cf" --ignore-scripts --no-audit --no-fund wrangler@4.176.0
+          echo "$RUNNER_TEMP/cf/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Provision D1, deploy Worker and check the live game
+        if: steps.config.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/cloudflare.mjs
