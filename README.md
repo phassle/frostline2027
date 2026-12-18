@@ -2,7 +2,7 @@
 
 **Clear the fog. Find the next frontier.**
 
-**[Play Frostline 2027](https://frostline2027.per-hassle-1b0.workers.dev/)** · [Play at Monterro](https://frostlinjen-27-nord.monterro-0589.chatgpt.site) · [Watch the delivery](https://frostlinjen-27-nord.monterro-0589.chatgpt.site/?delivery=1)
+**[Play Frostline 2027](https://frostline2027.per-hassle-1b0.workers.dev/)** · [Watch the delivery](https://frostline2027.per-hassle-1b0.workers.dev/?delivery=1)
 
 A browser-based winter strategy game. Command a squad from above or zoom into a tank and drive it yourself. Look for the checkered rocket at 01:00. The skunk drops three upgrades every two minutes after that first visit.
 
@@ -22,7 +22,7 @@ Select a unit and tap terrain to move or an enemy to attack. Drag to pan and pin
 
 Use Node.js 24 and Bash. Three.js and its license are included under `client/`. No package installation is required.
 
-For a quick single-player preview, run `python3 -m http.server 8080 --bind 127.0.0.1 --directory client` and open [localhost](http://127.0.0.1:8080). Multiplayer requires the Worker and its database.
+For a quick single-player preview, run `python3 -m http.server 8080 --bind 127.0.0.1 --directory client` and open `http://127.0.0.1:8080`. Multiplayer requires the Worker and its database.
 
 Run the checks and build from the repository root.
 
@@ -34,7 +34,11 @@ bash scripts/build.sh
 node scripts/validate-artifact.mjs
 ```
 
-The build produces `dist/server/index.js`. The Worker serves the game and handles `/sync` using a D1 binding named `DB`. The hosting manifest points to the original project. Use a separate binding and project for independent deployments.
+The build produces `dist/server/index.js`. The Worker serves the game and handles `/sync` using a D1 binding named `DB`.
+
+## Cloudflare deployment
+
+Every push to `main` runs the tests and deploys the game, delivery preview and multiplayer relay together on Cloudflare Workers. Pull requests run checks only. The workflow uses `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` from GitHub Actions secrets. `scripts/cloudflare.mjs` configures Wrangler and provisions the D1 database on the first deployment.
 
 ## Source map
 
