@@ -6,7 +6,7 @@
 
 A browser-based winter strategy game. Command a squad from above or zoom into a tank and drive it yourself. Look for the checkered rocket at 01:00. The skunk drops three upgrades every two minutes after that first visit.
 
-<img src="artwork/frostline-2027.png" alt="Frostline 2027 poster" width="360">
+<img src="artwork/frostline-2027-per.png" alt="Frostline 2027 poster" width="360">
 
 ## Play
 
