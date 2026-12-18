@@ -54,14 +54,22 @@ if(!dry){
   assert(url,'No workers.dev address found. Check the account subdomain.')
   for(let i=0;i<10;i++){
     try{
-      const page=await fetch(url,{signal:AbortSignal.timeout(8000)})
-      assert(page.ok&&(await page.text()).includes('Frostline 2027'),'Game page unavailable')
-      const ping=await fetch(url+'/sync',{method:'POST',headers:{'Content-Type':'application/json'},
+      for(const origin of [url,'https://frostline.phasslefy.com','https://frostline.phasslefy.ai']){
+        for(const suffix of ['/', '/?delivery=1']){
+          const page=await fetch(origin+suffix,{signal:AbortSignal.timeout(8000)})
+          assert(page.ok && new URL(page.url).search===suffix.slice(1) && (await page.text()).includes('Frostline 2027'),'Game or delivery unavailable on '+origin)
+          console.log('Verified',origin+suffix,'=>',page.url)
+        }
+      }
+      const primary='https://frostline.phasslefy.ai'
+      const supply=await fetch(primary+'/supply.js',{signal:AbortSignal.timeout(8000)})
+      assert(supply.ok && (await supply.text()).includes('Special delivery'),'Delivery script unavailable')
+      const ping=await fetch(primary+'/sync',{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({op:'guest',code:crypto.randomUUID().slice(0,8).toUpperCase(),token:crypto.randomUUID(),input:{}}),signal:AbortSignal.timeout(8000)})
       const result=await ping.json()
       assert(ping.ok&&result.error==='Invalid room code','D1 relay unavailable')
       break
     }catch(error){if(i===9)throw error;await delay(4000)}
   }
-  if(process.env.GITHUB_STEP_SUMMARY)await writeFile(process.env.GITHUB_STEP_SUMMARY,'[Play Frostline 2027]('+url+') — game and multiplayer relay verified.\n',{flag:'a'})
+  if(process.env.GITHUB_STEP_SUMMARY)await writeFile(process.env.GITHUB_STEP_SUMMARY,'[Play Frostline 2027](https://frostline.phasslefy.ai/) · [Watch the delivery](https://frostline.phasslefy.ai/?delivery=1) — game and multiplayer relay verified.\n',{flag:'a'})
 }
