@@ -1,0 +1,60 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Frostline 2027</title>
+<style>
+*{box-sizing:border-box;user-select:none;touch-action:none}body{margin:0;overflow:hidden;background:#abcddd;color:#f5fcff;font:14px Arial,sans-serif;--a:#62f5d6;--p:#0a1b29f5}canvas{display:block}button{color:inherit;background:#203649;border:1px solid #ffffff27;border-radius:6px;cursor:pointer;font:bold 13px Arial;padding:10px}button:hover,.on{background:#245354;border-color:var(--a);color:var(--a)}button:disabled{opacity:.48;cursor:default}#hud,section,aside,nav,footer,#tips,#aim,#tag,#stick,#shoot,#zoom{position:fixed}#hud,section,nav,footer,aside,#zoom{background:var(--p);box-shadow:0 6px 20px #021a3433;border:1px solid #c1e6ff30;border-radius:10px;display:flex;align-items:center;gap:8px;padding:8px}
+#hud{top:12px;left:14px;right:14px;padding:9px 14px}strong{font:bold italic 21px Arial;letter-spacing:1px}i,b{color:var(--a)}small,#time,#money,#count{font:bold 12px monospace;letter-spacing:1px}#money{color:#ffd27b;font-size:16px}#hud span{margin:0 7px}em{flex:1}section{left:14px;top:82px;display:block;padding:12px 15px;max-width:290px;font-size:13px;line-height:1.55}small{display:block;color:#9eb7c9;font-size:10px}#report{margin-top:5px;color:var(--a)}nav{left:50%;transform:translateX(-50%);bottom:17px}nav button{width:93px;height:80px;padding:4px}svg{display:block;margin:auto auto 4px;fill:currentColor;width:36px;height:27px}nav small{color:#ffd27b;margin-top:5px}aside{bottom:17px;left:14px;padding:5px}#map{width:150px;height:158px;cursor:crosshair;border-radius:6px}footer{bottom:17px;right:14px;display:grid;grid-template-columns:1fr 1fr;width:202px}footer small{grid-column:span 2;text-align:center}#fp{background:var(--a);color:#08252b}#tips,#tag{left:50%;transform:translateX(-50%);background:#091b2cec;border-radius:6px;padding:8px 13px;font-size:12px;white-space:nowrap;pointer-events:none}#tips{bottom:126px}#tag{top:84px;font-weight:bold}#aim{pointer-events:none;color:#fff;-webkit-text-stroke:1px #132937;left:50%;top:50%;transform:translate(-50%,-50%);font:32px monospace;text-shadow:0 1px 3px black}#zoom{right:14px;top:82px;flex-direction:column}#zoom button{width:39px;font-size:18px}#stick,#shoot{display:none;bottom:32px;width:86px;height:86px;border-radius:50%;background:#102c4199;border:2px solid white;text-align:center;line-height:82px;left:24px}#shoot{left:auto;right:24px;background:#b0382ac9;padding:0}dialog{background:var(--p);color:white;max-width:min(430px,93vw);line-height:1.5;border:1px solid #6192ad;border-radius:12px;padding:24px}dialog::backdrop{background:#07152188}dialog h2{margin:0}dialog button{margin-right:8px}#resume{color:#052429;background:var(--a)}[hidden],.ground nav,.ground section,.ground #zoom,.ground aside,.ground footer button:not(#fp),.ground footer small{display:none!important}.ground footer{width:auto;display:block;bottom:22px;right:50%;transform:translateX(50%)}.ground #tips{bottom:90px}
+@media(pointer:coarse){.ground #stick,.fighting #shoot{display:block}.ground #tips{bottom:128px}}
+@media(max-width:950px),(max-height:530px){#hud{top:4px;left:4px;right:4px;padding:5px;gap:4px}#hud span{margin:0 2px}strong{font-size:15px}#hud button,footer button{padding:7px}#map{width:95px;height:103px}aside,nav,footer{bottom:5px;gap:4px;padding:4px}footer{width:154px;right:5px}aside{left:5px}nav button{width:70px;font-size:11px;height:63px}svg{height:20px}#tips{bottom:86px}section,#zoom,#tag{top:54px}section{left:5px;padding:6px;font-size:11px}#zoom{right:5px;padding:3px;gap:3px}#zoom button{padding:5px;width:31px}}
+@media(max-width:690px){nav{bottom:3px;width:99%;justify-content:center}nav button{flex:1}aside,footer{bottom:82px}#tips{bottom:201px;font-size:10px}#tag{top:155px}#time,strong i,#count{display:none}section{max-width:235px}.ground #tag{top:56px}}
+#net{color:#8bf5d0}input{font:16px monospace;user-select:text;background:#203649;color:white;border:1px solid #6c8497;border-radius:4px;padding:10px;width:144px;text-transform:uppercase}#status{color:var(--a);user-select:text}#lobby button{margin:4px 2px}#hud{flex-wrap:wrap}#aim{color:#f9482e} @media(max-width:750px){strong,#sound{display:none}#hud{padding:3px}#money,#net{font-size:11px}} @media(max-width:900px){#drop{top:142px!important;font-size:10px!important}.ground #drop{top:56px!important}#tag{top:183px!important}}#cmd{display:flex;gap:4px;margin-top:8px}#cmd button{font:600 11px Arial;padding:7px 10px}#queueBtn{color:#ffd27b;white-space:nowrap}#cmd #queueBtn{padding:5px;font-size:10px}#box{position:fixed;pointer-events:none;background:#36eec528;border:1px solid #00977d}#power{font:bold 14px monospace}nav button.action{color:#8bf6d9;border-color:#396761}nav button{width:84px}dialog{max-height:88dvh;overflow-y:auto;touch-action:pan-y}dialog *{touch-action:pan-y}
+@media(max-width:980px){#count{display:none}nav button{width:69px;font-size:11px;padding:2px}#cmd button{padding:5px 6px}#power{font-size:11px}}
+@media(max-width:940px){strong{display:none}}
+@media(max-width:690px){#hud{gap:1px}#hud button{padding:6px 5px}#cmd button{font-size:10px}#tips{max-width:95vw;white-space:normal;text-align:center}#drop{top:155px!important}.ground #drop{top:52px!important}nav button{min-width:0}section{max-width:255px}}
+
+#brief{width:430px;border-top:3px solid var(--a);max-height:92dvh;touch-action:pan-y}#brief *{touch-action:pan-y}#brief h2{font-size:29px;letter-spacing:-.7px;margin-top:8px}#brief p{color:#d9e7f3}#brief #go,#intel .primary{background:var(--a);color:#082331}#brief small,#route{color:#ffda87}#brief::backdrop{backdrop-filter:blur(3px)}
+#intel{border-top:1px solid #ffffff26;margin-top:7px;padding-top:6px}#intel button{padding:6px;margin:5px 4px 0 0;font-size:12px}#intel progress{height:6px;display:block;width:100%;margin-top:5px;accent-color:var(--a)}#fold{float:right;padding:3px 7px;font:13px monospace}#route{letter-spacing:.7px;padding:2px 0}
+@media(max-width:690px),(max-height:540px){#intel{line-height:1.28}#intel button{font-size:11px;padding:5px}body:not(.ground) #drop{top:auto!important;bottom:218px}#tag{top:auto;bottom:250px}section{max-width:min(235px,68vw)}}
+@media(max-height:540px){body:not(.ground) #drop{bottom:102px}#tag{bottom:127px}section{line-height:1.2;max-height:calc(100dvh - 163px);overflow:auto}section,section *{touch-action:pan-y}}
+#music[aria-pressed=true]{color:var(--a);border-color:#62f5d686}#soundtrack{display:flex;align-items:center;gap:7px;margin:12px 0;color:var(--a);font:bold 12px monospace;cursor:pointer}#scoreOpt{accent-color:var(--a);height:17px;width:17px}#music{white-space:nowrap}body:not(.reel) #music{min-width:42px}
+@media(max-width:750px){#music span{display:none}#hud{gap:2px}#hud #music{font-size:15px;min-width:30px}#hud #power{font-size:11px}}
+@media(max-width:365px){#hud #power{display:none}}
+
+/* Keep the host badge clear of controls and touch targets. */
+:root{--dock:max(74px,calc(58px + env(safe-area-inset-bottom,0px)))}
+footer,#shoot,.ground footer{bottom:var(--dock)}
+.ground #tips{bottom:calc(var(--dock) + 60px)}
+body.reel #reel{padding-bottom:var(--dock)}
+@media(max-width:950px){
+ nav{bottom:var(--dock)}
+ #tips{bottom:calc(var(--dock) + 80px)}
+ footer{bottom:calc(var(--dock) + 78px)}
+ aside{bottom:calc(var(--dock) + 78px)}
+ .ground footer,#stick{bottom:var(--dock)}
+ .ground #tips{bottom:calc(var(--dock) + 95px)}
+ #tips{max-width:48vw;white-space:normal;text-align:center}
+}
+@media(max-width:690px){
+ #tips{bottom:calc(var(--dock) + 198px);max-width:94vw}
+ body:not(.ground) #drop{bottom:calc(var(--dock) + 234px)}
+ #tag{bottom:calc(var(--dock) + 274px)}
+}
+@media(max-height:540px) and (min-width:691px){
+ nav{bottom:5px;left:46%}aside{bottom:5px}footer{bottom:var(--dock)}
+ #tips{bottom:85px}
+}
+@media(max-height:540px) and (max-width:690px){
+ nav{width:calc(100% - 216px);left:5px;transform:none;bottom:5px}
+ nav button{font-size:9px}
+ aside{bottom:84px}footer{bottom:var(--dock)}
+ #tips{display:none}section{max-width:210px;max-height:calc(100dvh - 257px)}
+ body:not(.ground) #drop{bottom:89px}
+}
+#duel{background:var(--a);color:#082331}#lobby,#lobby *{touch-action:pan-y}#lobby{max-height:92dvh;overflow:auto}#lobby p{margin:9px 0}#lobby button{margin:3px}#roster{max-height:145px;overflow:auto;line-height:1.75;color:#ffdb97;font:13px monospace;white-space:pre-line}
+</style>
+<body><div id=hud><strong><i>/// </i>FROSTLINE <i>2027</i></strong><em></em><span id=money></span><span id=power></span><span id=count></span><span id=time>00:00</span><button id=net>Multiplayer</button><button id=music aria-label="Music" aria-pressed=false>♫ <span>Music</span></button><button id=sound>FX off</button><button id=help>?</button><button id=pause>Ⅱ</button></div>
+<section><button id=fold aria-label="Toggle mission details">−</button><small id=route>NEXT FRONTIER</small><div id=intel></div><div id=report></div><div id=cmd><button id=scan>Scan</button><button id=toolsBtn>Tools</button><button id=queueBtn title="Cancel last order" hidden></button></div></section>
+<div id=zoom><button id=plus>+</button><button id=minus>−</button><button id=home>⌂</button></div>
+<aside><canvas id=map width=300 height=316></canvas></aside><nav id=build></nav>
+<footer><small id=sel></small><button id=all>Select all</button><button id=attack>Attack</button><button id=walk>Ground</button><button id=fp>FPV</button></footer>
+<div hidden id=box></div><div id=tips></div><div id=tag hidden></div><div id=aim hidden>+</div><div id=stick>✥</div><button id=shoot>FIRE</button>
+<dialog id=modal><h2 id=title></h2><p id=info></p><button id=resume>Resume</button><button id=reset>New game</button></dialog>
+<dialog id=lobby><h2>Multiplayer</h2><div id=setup><p><b>Free for all</b> • Your own HQ, army and budget. Last HQ standing wins. Join anytime with 25 seconds of building protection. The match starts with the first rival.</p><button id=duel>Create free-for-all</button><button id=newWorld>Create co-op</button><p><b>Co-op</b> • Share one base and fight the AI together.</p><button id=resumeWorld>Resume last world</button><p><input id=code maxlength=8 placeholder="Room code"> <button id=join>Join</button></p></div><div id=roster></div><p id=status></p><p>Keep the host tab open. The host can resume the latest world for seven days. Rejoin a free-for-all in the same tab to reclaim your base.</p><button id=leave hidden>Leave</button><button id=closeLobby>Close</button></dialog><dialog id=brief><small id=chapter></small><h2 id=topic></h2><p id=lesson></p><label id=soundtrack><input type=checkbox id=scoreOpt checked> Original soundtrack</label><button id=go></button><button id=skip>Skip tutorial</button></dialog><script src=three.min.js></script><script src=armor.js></script><script src=game.js></script><script src=network.js></script><script src=supply.js></script><script src=frontier.js></script><script src=score.js></script></body></html>
