@@ -16,6 +16,8 @@ A browser-based winter strategy game. Command a squad from above or zoom into a 
 
 Open **Multiplayer**, create a room and share its code. Keep the host tab open. Guests connect through WebRTC when available, with a server relay as fallback. The host simulates the match. The practical player limit depends on the host device and connection.
 
+The host clock steps in 20 ms increments, independently of rendering and network delivery. Each wake catches up at most 300 ms; paused and idle time and excess time from a suspended tab are discarded. A slow renderer does not stop the match, but the browser can suspend the host's timers entirely.
+
 Select a unit and tap terrain to move or an enemy to attack. Drag to pan and pinch or scroll to zoom. Use **FPV** to drive. Open **?** for the field manual.
 
 ## Local development

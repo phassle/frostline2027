@@ -1,0 +1,130 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm')
+const game=fs.readFileSync('client/game.js','utf8'),network=fs.readFileSync('client/network.js','utf8')
+function range(src,begin,end){
+ const a=src.indexOf(begin),b=src.indexOf(end,a+begin.length)
+ assert(a>=0&&b>a,begin)
+ return src.slice(a,b)
+}
+const core=range(game,'const names=','let paths=')
+ .replace(/function ring[\s\S]*?function spawn/,'let marker={position:{set(){}}};function ring(){return marker}function spawn')
+ .replace(/let obj=models.*?clone\(\)/,'let obj={visible:true,position:{set(){}},rotation:{}}')
+ .replace(/function burst[\s\S]*?function shoot/,'function burst(){} function shoot')
+const clock=range(game,'const SIMULATION_STEP_MS=','function renderer(){')
+const testFactory=vm.runInNewContext(range(clock,'const SIMULATION_STEP_MS=','function simulationReady(){')+'\ncreateSimulationClock')
+const close=(actual,expected)=>assert(Math.abs(actual-expected)<1e-8,actual+' != '+expected)
+let time=0,ready=true,trace=[]
+const timer=testFactory({now:()=>time,ready:()=>ready,beforeSteps:()=>trace.push('inputs'),step:dt=>trace.push(dt)})
+const pulse=(ms)=>{time=ms;timer.advance()}
+timer.reset()
+for(const ms of [1,5,12,19])pulse(ms)
+assert.equal(trace.length,0)
+pulse(20);pulse(20)
+assert.deepEqual(trace,['inputs',.02])
+trace=[]
+pulse(60)
+assert.deepEqual(trace,['inputs',.02,.02])
+ready=false;pulse(1000)
+ready=true;pulse(1500)
+assert.equal(trace.length,3,'opening a room or resuming an idle match grants no backdated time')
+pulse(1519)
+assert.equal(trace.length,3)
+pulse(1520)
+assert.deepEqual(trace,['inputs',.02,.02,'inputs',.02])
+trace=[]
+pulse(60000)
+assert.equal(trace[0],'inputs')
+assert.equal(trace.filter(x=>x===.02).length,15,'300ms cap after a long browser suspension')
+pulse(60000);pulse(60019)
+assert.equal(trace.length,16,'no duplicate step and no ignored backlog on the next pulse')
+pulse(60020)
+assert.equal(trace.filter(x=>x===.02).length,16)
+
+function localGame(){
+ let now=0,frame,load
+ const timers=new Map,nodes=new Map
+ function byId(id){
+  if(!nodes.has(id))nodes.set(id,{textContent:'',open:false,close(){this.open=false},showModal(){this.open=true}})
+  return nodes.get(id)
+ }
+ const c=vm.createContext({
+  crypto,console,performance:{now:()=>now},setInterval(fn,ms){timers.set(ms,fn)},
+  requestAnimationFrame(fn){frame=fn},window:{addEventListener(type,fn){assert.equal(type,'load');load=fn}},
+  document:{pointerLockElement:null},onblur(){},byId
+ })
+ const evalIn=source=>vm.runInContext(source,c)
+ evalIn(
+  'let rand=()=>.5,scene={add(){},remove(){}},$=byId,P=(x,z)=>({x,z}),clamp=(x,l,h)=>Math.max(l,Math.min(x,h)),D=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),cos=Math.cos,sin=Math.sin;'+
+  'let showcase=false,frames=0;function draw(){frames++}function playDelivery(){frames++}function finish(won){ended=true;outcome=won};'+
+  core+'\n'+network+'\n'+clock+'\n'+
+  game.split('\n').filter(line=>line.startsWith('function pauseGame(')||line.startsWith('function resumeGame(')).join('\n')
+ )
+ return {c,evalIn,load:()=>load(),advance(ms){now=ms;timers.get(20)()},network(){timers.get(65)()},setTime(ms){now=ms},frame(){frame(now)}}
+}
+const solo=localGame()
+solo.evalIn('active=true');solo.load()
+for(const ms of [5,10,15,19]){solo.setTime(ms);solo.frame()}
+close(solo.evalIn('elapsed'),0)
+solo.advance(20);solo.frame();solo.network()
+close(solo.evalIn('elapsed'),.02)
+solo.setTime(21);solo.evalIn('pauseGame()')
+solo.advance(50000)
+close(solo.evalIn('elapsed'),.02)
+solo.setTime(50001);solo.evalIn('resumeGame()')
+solo.advance(50020)
+close(solo.evalIn('elapsed'),.02)
+solo.advance(50021)
+close(solo.evalIn('elapsed'),.04)
+
+const waveFast=localGame(),waveSlow=localGame()
+for(const g of [waveFast,waveSlow]){g.evalIn('active=true;elapsed=34.94');g.load()}
+for(const ms of [20,40,60,80,100]){waveFast.advance(ms);waveFast.frame()}
+waveSlow.advance(100)
+assert.equal(waveFast.evalIn('wave'),1)
+assert.equal(waveSlow.evalIn('wave'),1)
+close(waveFast.evalIn('next'),waveSlow.evalIn('next'))
+close(waveFast.evalIn('elapsed'),waveSlow.evalIn('elapsed'))
+
+const lootFast=localGame(),lootSlow=localGame()
+for(const g of [lootFast,lootSlow]){
+ g.evalIn('active=true;elapsed=62.78;next=180;Object.assign(army()[0],P(loot[0].x,loot[0].z))')
+ g.load()
+}
+for(const ms of [20,40,60,80,100]){lootFast.advance(ms);lootFast.frame()}
+lootSlow.advance(100)
+assert(lootFast.evalIn('loot[0].owner')>0)
+assert.equal(lootFast.evalIn('loot[0].owner'),lootSlow.evalIn('loot[0].owner'))
+close(lootFast.evalIn('lastPickup.at'),lootSlow.evalIn('lastPickup.at'))
+assert.equal(lootFast.evalIn('army()[0].perks'),1)
+
+const host=localGame(),guestTab=localGame()
+host.evalIn("role='host';startArena();addBase('clock-rival')")
+guestTab.evalIn("role='guest';session='clock-rival'")
+const toHost={readyState:'open',bufferedAmount:0,send(data){toGuest.onmessage({data})}}
+const toGuest={readyState:'open',bufferedAmount:0,send(data){toHost.onmessage({data})}}
+host.c.cable=toGuest;guestTab.c.cable=toHost
+host.evalIn("wire(cable,'clock-rival')");guestTab.evalIn("wire(cable,'host')")
+host.load();guestTab.load()
+host.network()
+assert.equal(guestTab.evalIn('seat'),1)
+guestTab.evalIn("send({op:'rally',p:P(18,-30)})")
+guestTab.network()
+assert.equal(host.evalIn("acks['clock-rival']"),undefined,'transport only receives input')
+for(let ms=20;ms<=1000;ms+=20){
+ host.advance(ms)
+ if(ms%100===0){host.network();guestTab.advance(ms)}
+}
+assert.equal(host.evalIn("acks['clock-rival']"),1)
+assert.equal(host.evalIn('frames'),0,'host renderer has stalled throughout')
+close(host.evalIn('elapsed'),1)
+close(guestTab.evalIn('elapsed'),1)
+host.network();host.network()
+close(host.evalIn('elapsed'),1)
+guestTab.advance(1020)
+close(guestTab.evalIn('elapsed'),1,'guest does not advance host time')
+host.setTime(60000);guestTab.setTime(60000)
+guestTab.network() // A connected guest sends a fresh control sample on wake.
+host.advance(60000)
+host.network()
+close(host.evalIn('elapsed'),1.3)
+close(guestTab.evalIn('elapsed'),1.3)
+console.log('PASS single simulation clock: fast frames, idle/pause/resume, 300ms catch-up cap, wave and loot timing, stalled host renderer and guest transport.')
