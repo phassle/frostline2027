@@ -248,7 +248,7 @@ let winner=null,dist=2.85
 for(let u of units)if(u.k<2&&u.h>0){
 let d=D(item,u)
 if(elapsed>=item.open&&d<dist){winner=u;dist=d}
-if(!arena&&u.t&&!u.retreat&&!u.collect&&!u.perks&&d<80&&elapsed-cycle<85&&!units.some(v=>v.collect===item.i+1)){u.collect=item.i+1;u.savedTarget=u.order||u.raid||bases[0];u.raid=u.order=null;u.dest=P(item.x,item.z)}
+if(!arena&&u.t&&!u.frontierGuard&&!u.retreat&&!u.collect&&!u.perks&&d<80&&elapsed-cycle<85&&!units.some(v=>v.collect===item.i+1)){u.collect=item.i+1;u.savedTarget=u.order||u.raid||bases[0];u.raid=u.order=null;u.dest=P(item.x,item.z)}
 }
 if(winner){
 item.owner=winner.id;item.enemy=winner.t
@@ -329,6 +329,8 @@ jobs.splice(jobs.indexOf(j),1);say(names[j.k]+' ready')}
 }}
 function detected(u){return arena?.teams[seat].dead||elapsed<radarUntil||!u.t||u.k===4||units.some(a=>!a.t&&a.h>0&&D(a,u)<(a.k===4&&grid>=0?45:a.k===8?14:a.k===0?32:28))}
 // The host owns the campaign. Each secured site unlocks one new lead.
+const freshRivalPlan=()=>({seed:Math.floor(Math.random()*0x100000000),site:-1,until:0,kind:'contest',crate:-1,flank:1})
+let rivalPlan=freshRivalPlan()
 let frontier=[['FjordOps',13,28],['DockIQ',-19,9],['PolarGrid',17,-17]].map(([name,x,z],i)=>({name,x,z,i,seen:false,plan:'',funded:false,work:0,done:false}))
 function siteStatus(a){
  let near=u=>D(u,a)<8
@@ -357,11 +359,68 @@ function advanceFrontier(dt){
  if(a.i===2){if(arena){cash+=360;say('Portfolio complete • +360 credits')}else finish(1);return}
  say(a.i===1?'DockIQ integrated • +160 credits':a.name+' scaled • '+(a.plan==='Product'?'Tank deployed':'Income +5/s'))
 }
+// Campaign sites, a funded deal, and the delivery are public. Other sightings
+// come from the rival's own units, never the player's money, orders or radar.
+function chooseRivalPlan(site,nextSite,visible,guards){
+ let nearby=visible.filter(u=>D(u,site)<15).length
+ let cycle=Math.floor(elapsed/120)*120
+ let scout=guards.find(u=>u.frontierGuard===2&&!u.retreat&&!u.perks)
+ let crate=scout&&loot.find(a=>!a.owner&&elapsed-cycle>=54&&elapsed<a.open+5
+   &&D(scout,a)/speed[scout.k]/.76<Math.max(3,a.open+4-elapsed))
+ let candidates=[{kind:'contest',score:Math.max(1,8-nearby*2)}]
+ if(nextSite&&guards.length>1)candidates.push({kind:'leapfrog',score:1+nearby*2})
+ if(crate)candidates.push({kind:'supply',score:5,crate:crate.i})
+ // Stable tie-breaks and opposite-side routes vary between new worlds.
+ let roll=(Math.imul(rivalPlan.seed^((site.i+1)*97+Math.floor(elapsed/12)),1664525)+1013904223)>>>0
+ let best=Math.max(...candidates.map(p=>p.score)),ties=candidates.filter(p=>p.score===best)
+ let chosen=ties[roll%ties.length]
+ return {seed:rivalPlan.seed,site:site.i,until:elapsed+9,kind:chosen.kind,crate:chosen.crate??-1,flank:rivalPlan.site===site.i&&rivalPlan.kind===chosen.kind?rivalPlan.flank:roll&2?1:-1}
+}
+function contestFrontier(){
+ let site=frontier.find(a=>!a.done)
+ if(!site||elapsed<12)return
+ let completed=site.i, enemies=army(1), guards=enemies.filter(u=>u.frontierGuard)
+ let watchers=units.filter(u=>u.t===1&&u.h>0)
+ let visible=army(0).filter(u=>watchers.some(v=>D(u,v)<(v.k===4?45:v.k===0?32:v.k===8?14:28)))
+ if(!completed&&!guards.length&&!site.funded&&!visible.some(u=>D(u,site)<10))return
+ let limit=completed?2:1, changed=false
+ site.patrolSent??=guards.length
+ while(site.patrolSent<limit){
+  let candidate=null
+  for(let u of enemies)if(!u.frontierGuard&&!u.retreat&&!u.collect&&!u.raid&&!u.order&&!u.dest&&(!candidate||D(u,site)<D(candidate,site)))candidate=u
+  if(!candidate)break
+  candidate.frontierGuard=guards.some(u=>u.frontierGuard===1)?2:1
+  guards.push(candidate)
+  site.patrolSent++
+  changed=true
+ }
+ let nextSite=frontier[site.i+1]
+ if(rivalPlan.site!==site.i||elapsed>=rivalPlan.until||rivalPlan.kind==='supply'&&loot[rivalPlan.crate]?.owner){
+  let before=rivalPlan.kind
+  rivalPlan=chooseRivalPlan(site,nextSite,visible,guards)
+  if(guards.length&&before!==rivalPlan.kind&&site.seen)
+   say(rivalPlan.kind==='leapfrog'?'Rival splitting its patrol':rivalPlan.kind==='supply'?'Rival heading for the delivery':'Rival focusing on '+site.name)
+  else if(changed&&site.seen)say('Rival scouts moving toward '+site.name)
+ }else if(changed&&site.seen)say('Rival scouts moving toward '+site.name)
+ for(let u of guards)if(!u.retreat&&!u.collect){
+  let target=site
+  if(u.frontierGuard===2){
+   if(rivalPlan.kind==='leapfrog'&&nextSite)target=nextSite
+   if(rivalPlan.kind==='supply')target=loot[rivalPlan.crate]||site
+  }
+  let offset=target===loot[rivalPlan.crate]?0:rivalPlan.flank*(u.frontierGuard===1?-2.2:2.2)
+  let hold=P(target.x+offset,target.z-(offset?1.2:0))
+  if(u.order||u.raid||u.dest&&D(u.dest,hold)>.01||!u.dest&&D(u,hold)>1){
+   u.order=u.raid=null;u.dest=hold
+  }
+ }
+}
 function tick(dt){
 if(!guest()){remoteTick(dt);elapsed+=dt;supplyTick();if(arena)battleTick(dt);else advanceFrontier(dt);if(ended)return
 if(elapsed>msgEnd){$('tag').hidden=true;marker.visible=false}else marker.visible=true
 if(!arena){baseTick(dt)
 if(elapsed>=next)strategy()
+if(Math.floor(elapsed-dt)<Math.floor(elapsed))contestFrontier()
 if(!wave)$('report').textContent='AI  /  First attack in '+Math.ceil(next-elapsed)+' s. Build defenses.'
 else if(next-elapsed<12)$('report').textContent='AI  /  Next wave in '+Math.ceil(next-elapsed)+' s.'
 }}
@@ -388,7 +447,7 @@ if(a.raid&&a.dest&&D(a,a.dest)<3){a.dest=null;a.order=a.raid.h>0?a.raid:bases[0]
 if(!arena&&a.t&&a.h<hp[a.k]*.23&&!a.retreat){a.retreat=true;a.dest=P(3,-48);a.order=null;a.raid=null}
 if(a.retreat&&a.z<-41){a.h+=dt*8;if(a.h>hp[a.k]*.85){a.retreat=false;a.order=bases[0]}}
 let dest=a.order||a.dest
-if(dest&&D(a,dest)>1&&(!best||a.collect||a.retreat||((arena||!a.t)&&!a.order))){a.heading=aimAt(a,dest);move(a,dest.x-a.x,dest.z-a.z,dt*speed[a.k]*(a.t&&!arena?.76:1))}
+if(dest&&D(a,dest)>1&&(!best||a.frontierGuard||a.collect||a.retreat||((arena||!a.t)&&!a.order))){a.heading=aimAt(a,dest);move(a,dest.x-a.x,dest.z-a.z,dt*speed[a.k]*(a.t&&!arena?.76:1))}
 else if(a.dest&&!a.raid&&D(a,a.dest)<1)a.dest=null
 }
 if(best){if(a.k<2||a.k==3)a.heading=aimAt(a,best);if(a.cd<=0)shoot(a,best)}}
