@@ -1,2 +1,3 @@
 dist/
 worker/index.js
+tests/domains/node_modules/
