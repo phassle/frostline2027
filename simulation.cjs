@@ -87,7 +87,7 @@ campaign('elapsed=185;army()[0].x=-9;army()[0].z=24;supplyTick()')
 assert(campaign('loot[0].owner'))
 console.log('Campaign victory, shared investments, contested sites and repeat supply OK')
 let server=state(),rivals=Array.from({length:9},state)
-server("role='host';startArena()")
+server("role='host';importState(initialArenaState(),true)")
 function syncAll(){let data=server('JSON.stringify(snapshot())');for(let f of rivals)f('importState('+data+')')}
 for(let f of rivals){f("role='guest'");server("addBase('"+f("session")+"')")}
 syncAll()
