@@ -395,7 +395,20 @@ function contestFrontier(){
   changed=true
  }
  let nextSite=frontier[site.i+1]
- if(rivalPlan.site!==site.i||elapsed>=rivalPlan.until||rivalPlan.kind==='supply'&&loot[rivalPlan.crate]?.owner){
+
+ // Keep the normal commitment unless a publicly funded deal is about to
+ // close and only the diverted scout can get back in time.
+ const remaining=(site.i===1?8:18)-site.work;
+ const committed=rivalPlan.site===site.i&&rivalPlan.until>elapsed&&rivalPlan.kind!=='contest';
+ const primary=guards.find(u=>u.frontierGuard===1&&u.k<2&&!u.retreat&&!u.collect);
+ const scout=guards.find(u=>u.frontierGuard===2&&u.k<2&&!u.retreat&&!u.collect);
+ const eta=u=>Math.max(0,D(u,site)-7.2)/(speed[u.k]*.76*(u.perks&4?1.6:1));
+ const imminent=committed&&site.funded&&remaining>0&&remaining<=3.5&&primary&&scout&&
+   eta(primary)>=remaining&&eta(scout)+.35<remaining;
+ if(imminent){
+  rivalPlan={...rivalPlan,kind:'contest',crate:-1,until:elapsed+9};
+  if(site.seen)say('Rival scouts regrouping at '+site.name);
+ } else if(rivalPlan.site!==site.i||elapsed>=rivalPlan.until||rivalPlan.kind==='supply'&&loot[rivalPlan.crate]?.owner){
   let before=rivalPlan.kind
   rivalPlan=chooseRivalPlan(site,nextSite,visible,guards)
   if(guards.length&&before!==rivalPlan.kind&&site.seen)
