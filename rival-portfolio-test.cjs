@@ -12,13 +12,13 @@ assert.deepEqual(JSON.parse(make('?portfolio=0')('JSON.stringify([frontier[1].x,
 const take=(t,expr)=>JSON.parse(t('JSON.stringify('+expr+')'))
 const model=make()
 assert.deepEqual(take(model,'({player:cash,rival:rivalPortfolio.cash,distances:bases.map(b=>Math.round(D(b,frontier[1])))})'),{
- player:580,rival:580,distances:[59,64]
+ player:880,rival:730,distances:[59,64]
 })
 // Fixture rearranges existing squads to isolate occupation, not the economy or work rules.
 model('let red=army(1)[0],blue=army(0)[0];let site=rivalPortfolio.frontier[0];Object.assign(red,P(site.x,site.z));Object.assign(blue,P(site.x,site.z));elapsed=21;')
 assert.equal(model('asCampaignRival(()=>{advanceFrontier(0);return deal({site:0,plan:"Markets"})})'),'Secure the active site first')
 model('Object.assign(blue,P(0,55));asCampaignRival(()=>{advanceFrontier(0);deal({site:0,plan:"Markets"});deal({site:0,plan:"fund"})});')
-assert.equal(model('rivalPortfolio.cash'),460);assert.equal(model('cash'),580)
+assert.equal(model('rivalPortfolio.cash'),610);assert.equal(model('cash'),880)
 assert.match(model('rivalPortfolioNotice()'),/FjordOps.*Markets.*18s/)
 model('Object.assign(blue,P(site.x,site.z));asCampaignRival(()=>advanceFrontier(10))')
 assert.equal(model('rivalPortfolio.frontier[0].work'),0)
@@ -34,10 +34,10 @@ const old={...stored};delete old.rivalPortfolio;delete old.campaignEndReason
 restored('importState('+JSON.stringify(old)+',true)')
 assert.equal(restored('rivalPortfolio'),null)
 const endgame=make()
-endgame('let [red,redSecond,guard0,guard1]=army(1);')
+endgame('let [red,redSecond,guard0]=army(1),guard1;')
 for(let i=0;i<3;i++){
  const before=endgame('army(1).length')
- endgame('asCampaignRival(()=>{let a=frontier['+i+'];Object.assign(red,P(a.x,a.z));if(a.i===1)Object.assign(redSecond,P(a.x+2,a.z));advanceFrontier(0);if(a.i!==1)deal({site:a.i,plan:"Product"});deal({site:a.i,plan:"fund"});advanceFrontier(dealTime(a));if(a.i<2)Object.assign(a.i?guard1:guard0,P(a.x,a.z));});')
+ endgame('asCampaignRival(()=>{let a=frontier['+i+'];Object.assign(red,P(a.x,a.z));if(a.i===1)Object.assign(redSecond,P(a.x+2,a.z));advanceFrontier(0);if(a.i!==1)deal({site:a.i,plan:"Product"});deal({site:a.i,plan:"fund"});advanceFrontier(dealTime(a));if(a.i===0){guard1=army().find(u=>![red,redSecond,guard0].includes(u));Object.assign(guard0,P(a.x,a.z))}if(a.i===1)Object.assign(guard1,P(a.x,a.z));});')
  assert.equal(endgame('rivalPortfolio.frontier['+i+'].done'),true)
  if(i!==1)assert.equal(endgame('army(1).length'),before+1)
 }
@@ -131,5 +131,19 @@ assert.equal(passive('wave'),0)
 assert(passive('rivalPortfolio.reinforcements')>=2)
 assert(passive('rivalPortfolio.buildLog.some(([k,c])=>k===0&&c===70||k===1&&c===210)'))
 assert(passive('rivalPortfolio.cash')>=0)
-assert(passive('rivalPortfolio.lastAssaultPaid')>=2)
-console.log('Portfolio free waves: '+passive('wave')+'; paid combat units completed: '+passive('rivalPortfolio.reinforcements')+'; actual harvest drops: '+passive('rivalPortfolio.deliveries')+'; raids: '+passive('rivalPortfolio.assaults')+'. Classic mode still fires its scripted wave.')
+const raid=make()
+// Isolate the raid path from an early portfolio victory: after the real paid
+// PolarGrid investment, simulate contested final-ring work only. Treasury,
+// build/train actions, unit movement and combat remain unmodified.
+raid('const ringCheck=siteStatus;siteStatus=a=>side===1&&a.i===2&&a.funded?"Contested":ringCheck(a);')
+raid('for(let i=0;i<1100&&!ended&&rivalPortfolio.reinforcements<2;i++)tick(.05)')
+assert.equal(raid('rivalPortfolio.reinforcements'),2)
+assert(raid('rivalPortfolio.buildLog.filter(([k,c])=>k===1&&c===210).length>=2'))
+// Controlled decision fixture: stage the already purchased troops in reserve
+// and exercise the real raid timer. No credits, soldiers or training are injected.
+raid('elapsed=81;asCampaignRival(()=>{let reserve=army().filter(u=>!u.retreat&&!u.collect);localAction({op:"stop",ids:reserve.map(u=>u.id)});for(let u of reserve)u.frontierGuard=0;rivalPortfolio.runnerIds=[];rivalPortfolio.guardIds=[];rivalPaidArmy()})')
+assert.equal(raid('wave'),0)
+assert.equal(raid('rivalPortfolio.frontier[2].done'),false)
+assert(raid('rivalPortfolio.lastAssaultPaid')>=2,raid('JSON.stringify({elapsed,ended,outcome,rivalPortfolio})'))
+assert(raid('army(1).filter(u=>u.order===bases[0]&&rivalPortfolio.paidTrainedIds.includes(u.id)).length>=2'))
+console.log('Portfolio free waves: '+raid('wave')+'; paid units committed to isolated rival raid: '+raid('rivalPortfolio.lastAssaultPaid')+'. Classic mode still fires its scripted wave.')
