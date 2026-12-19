@@ -103,6 +103,10 @@ else if(k===8){
 B(dark,0,.7,0,2.4,.74,4);B(gold,0,1.48,-1.34,2.3,1.09,1.16);B(0x1c384d,0,1.62,-1.9,2.16,.52,.11)
 for(let s of [-1,1]){B(gold,s*1.1,1.27,.65,.25,.82,2.63);for(let z of [-1.4,.5,1.45])B(dark,s*1.18,.52,z,.51,.51,.51,rock)}
 B(gold,0,1.33,1.9,2.2,.9,.23)}
+else if(k===9){
+ B(dark,0,.2,0,3.8,.4,3.3);B(c,0,.8,0,2.9,1.15,2.3);B(white,0,1.5,0,3.15,.22,2.55)
+ B(steel,0,1.8,0,.22,2.8,.22);B(accent,.55,2.8,0,1.1,.47,.12)
+}
 else if(k==3){B(dark,0,.6,0,3,1.2,3);B(c,0,1.7,0,2.6,1.4,2.4);for(let s of [-1,1])B(steel,s*.59,2,-1.7,.35,.37,2.9)}
 else{let h=k==4?5:3
 for(let sign of [-1,1]){for(let j=0;j<8;j++){B(dark,sign*4.86,1.52,j-.3-3,.21,2.84,.12);B(steel,sign*3.4,h+.29,j*.64-2.25,.9,.13,.33)}
@@ -116,8 +120,8 @@ else if(k===6){B(c,0,3.32,0,7,.55,5);B(white,0,3.65,0,4,.1,.94);B(white,0,3.65,0
 else if(k===7){B(dark,0,1.53,3.75,6,2.9,.45);for(let x of [-3,3]){B(gold,x,4.4,0,.4,3,.4);B(steel,x,3.55,0,.86,.75,6)}B(gold,0,5.8,0,6.5,.43,.48);B(dark,1,4.9,0,.25,1.6,.25)}
 else for(let j=-1;j<2;j++){B(dark,j*2.7,h+1,0,2,2,3);B(gold,j*2.7,h+2,0,1.8,.24,2.8)}}
 return mesh()}
-const models=[0,1].map(t=>[0,1,2,3,4,5,6,7,8].map(k=>model(k,t)))
-const names=['Rifleman','Tank','Refinery','Turret','HQ','Generator','Barracks','Factory','Hauler'],cost=[70,210,240,150,0,130,110,220,0],hp=[65,245,310,250,960,270,240,420,145],range=[15,24,0,26,17,0,0,0,0],rate=[.53,2,0,1.1,1.4],damage=[10,48,0,24,15],speed=[6,7],radius=[.65,1.9,5,2,5,5,5,5,1.8]
+const models=[0,1].map(t=>[0,1,2,3,4,5,6,7,8,9].map(k=>model(k,t)))
+const names=['Rifleman','Tank','Refinery','Turret','HQ','Generator','Barracks','Factory','Hauler','Outpost'],cost=[70,210,240,150,0,130,110,220,0,110],hp=[65,245,310,250,960,270,240,420,145,180],range=[15,24,0,26,17,0,0,0,0,0],rate=[.53,2,0,1.1,1.4],damage=[10,48,0,24,15],speed=[6,7],radius=[.65,1.9,5,2,5,5,5,5,1.8,2]
 let outcrops=0,arena=null,seat=0,side=0,mx=60,mz=80,waiting=false
 const headquarters=()=>units.filter(u=>u.k===4&&u.h>0)
 const localTeam=t=>t===seat?0:t===0?seat:t
@@ -174,7 +178,7 @@ function addBase(key){
  let x=Math.round(sin(angle)*(69+row*68)),z=20+Math.round(cos(angle)*(69+row*68))
  let at=(dx,dz)=>P(x+dx*cos(angle)+dz*sin(angle),z+dz*cos(angle)-dx*sin(angle))
  let team={key,x,z,shield:elapsed+25,dead:false,cash:580,rally:at(0,-22),mine:at(23,-12),jobs:[],deliveries:0,grid:25,radarReady:0,radarUntil:-1,
- frontier:frontier.map(a=>({...a,seen:false,plan:'',funded:false,done:false,work:0}))}
+ frontier:frontier.map(a=>({...a,...(a.i===1?{x:-19,z:9}:{}),seen:false,plan:'',funded:false,done:false,work:0}))}
  arena.teams.push(team)
  arena.size=Math.max(arena.size,Math.abs(x)+34,Math.abs(z)+34,105+n*3)
  bounds()
@@ -260,15 +264,16 @@ lastPickup={id:winner.id,enemy:winner.t,i:item.i,at:elapsed}
 for(let u of units)if(u.collect&&(loot[u.collect-1].owner||elapsed-cycle>=85||u.retreat)){
 u.collect=0;if(!u.retreat){u.dest=null;u.order=u.savedTarget?.h>0?u.savedTarget:bases[0]}}
 }
-const gridLoad=[0,0,15,20,0,-60,10,20,0]
+const gridLoad=[0,0,15,20,0,-60,10,20,0,0]
 let radarUntil=-1,radarReady=0,jobs=[],rally=P(0,35),deliveries=0,grid=0,maintenance=-1,groups={},selectionBox=null
 function balance(team=side){return 30-units.reduce((v,u)=>v+(u.t===team&&u.h>0?gridLoad[u.k]:0),0)}
 const producer=k=>units.find(u=>u.t===side&&u.h>0&&u.k===(k?7:6))
-function canPlace(k,p){return p&&Number.isFinite(p.z)&&Number.isFinite(p.x)&&(arena?D(p,faction(side))<30:p.z>=6&&p.z<=70&&Math.abs(p.x)<49)&&D(p,P(0,20))>radius[k]+5&&!units.some(u=>u.h>0&&D(u,p)<radius[u.k]+radius[k]+.6)}
+function canPlace(k,p){return p&&Number.isFinite(p.z)&&Number.isFinite(p.x)&&(arena?D(p,faction(side))<30:(side&&campaignRace()?-p.z:p.z)>=6&&(side&&campaignRace()?-p.z:p.z)<=70&&Math.abs(p.x)<49)&&D(p,P(0,20))>radius[k]+5&&!units.some(u=>u.h>0&&D(u,p)<radius[u.k]+radius[k]+.6)}
 function localAction(c){
 if(arena&&faction(side).dead)return "HQ destroyed"
 let {op,k,p,id}=c,u=units.find(v=>v.id===id&&v.t===side&&v.h>0)
 if(op==='deal')return deal(c)
+if(op==='outpost')return buildOutpost(c.site)
 if(op==='scan'){if(elapsed<radarReady||balance()<0)return 'Radar unavailable';radarUntil=elapsed+8;radarReady=elapsed+45;return}
 if(op==='stop'&&Array.isArray(c.ids)){for(let a of army())if(c.ids.includes(a.id)){a.dest=a.order=null}return}
 if(op==='cancel'){let job=jobs.pop();if(job)cash+=cost[job.k];return}
@@ -297,7 +302,7 @@ active=true
 if(guest()){send(c);say('Request sent');return}
 let error=localAction(c);say(error||msg);return !error}
 function makeTruck(b){
-let u=spawn(8,side,b.x+(arena?(faction(side).mine.x>b.x?6:-6):b.x<0?-6:6),b.z-3);u.home=b.id;u.load=0;u.mining=0;b.rebuild=0;return u}
+let u=spawn(8,side,b.x+(arena?(faction(side).mine.x>b.x?6:-6):b.x<0?-6:6),b.z+(side&&!arena?3:-3));u.home=b.id;u.load=0;u.mining=0;b.rebuild=0;return u}
 function exitPoint(b,k){
 let best=null,score=Infinity
 for(let d of [7.6,11,15,20])for(let i=0;i<24;i++){
@@ -314,7 +319,7 @@ cash+=dt*2;grid=balance()
 for(let b of units)if(b.t===side&&b.k===2&&b.h>0){
 let u=units.find(a=>a.k===8&&a.home===b.id&&a.h>0)
 if(!u){b.rebuild=(b.rebuild||0)+dt;if(b.rebuild>=18)makeTruck(b);continue}
-let target=u.load?b:arena?faction(side).mine:P(b.x<0?-24:24,42)
+let target=u.load?b:arena?faction(side).mine:P(b.x<0?-24:24,side? -42:42)
 if(D(u,target)>(u.load?6.7:1.6)){
 u.heading=aimAt(u,target);move(u,target.x-u.x,target.z-u.z,dt*4.5)
 }else if(u.load){cash+=u.load;deliveries++;u.load=0;u.mining=0}
@@ -326,38 +331,199 @@ if(j){
 j.time-=dt*(grid<0?.25:1)
 if(j.time<=0){
 let b=producer(j.k),p=exitPoint(b,j.k),u=spawn(j.k,side,p.x,p.z);u.dest=P(rally.x+rand()*5-2.5,rally.z+rand()*4-2)
+if(side===1&&campaignRace()){(rivalPortfolio.paidTrainedIds??=[]).push(u.id);rivalPortfolio.reinforcements=(rivalPortfolio.reinforcements??0)+1}
 jobs.splice(jobs.indexOf(j),1);say(names[j.k]+' ready')}
 }}
 function detected(u){return arena?.teams[seat].dead||elapsed<radarUntil||!u.t||u.k===4||units.some(a=>!a.t&&a.h>0&&D(a,u)<(a.k===4&&grid>=0?45:a.k===8?14:a.k===0?32:28))}
 // The host owns the campaign. Each secured site unlocks one new lead.
 const freshRivalPlan=()=>({seed:Math.floor(Math.random()*0x100000000),site:-1,until:0,kind:'contest',crate:-1,flank:1})
 let rivalPlan=freshRivalPlan()
-let frontier=[['FjordOps',13,28],['DockIQ',-19,9],['PolarGrid',17,-17]].map(([name,x,z],i)=>({name,x,z,i,seen:false,plan:'',funded:false,work:0,done:false}))
+const portfolioOptIn=typeof location!=='undefined'&&new URLSearchParams(location.search).get('portfolio')==='1'
+let frontier=[['FjordOps',13,28],['DockIQ',portfolioOptIn?-26:-19,portfolioOptIn?-3:9],['PolarGrid',17,-17]].map(([name,x,z],i)=>({name,x,z,i,seen:false,plan:'',funded:false,work:0,done:false}))
+const dealPrice=a=>a.i===1?80:120
+const dealTime=a=>a.i===1?8:18
+let campaignEndReason=''
+let rivalPortfolio=portfolioOptIn?{cash,frontier:frontier.map(a=>({...a})),rally:P(6,-44),jobs:[],deliveries:0,
+ radarReady:0,radarUntil:-1,grid:0,runnerIds:[],guardIds:[],paidTrainedIds:[],buildLog:[],reinforcements:0,assaults:0,lastAssault:-1}:null
+function asCampaignRival(fn){
+ const player=saveBase(),oldSide=side
+ side=1;loadBase(rivalPortfolio)
+ try{return fn()}finally{Object.assign(rivalPortfolio,saveBase());side=oldSide;loadBase(player)}
+}
+const campaignRace=()=>!arena&&!!rivalPortfolio
+const ringCrew=a=>a.i===1&&campaignRace()?2:1
+const outpostIn=a=>units.find(u=>u.k===9&&u.h>0&&D(u,a)<8)
+function controlsRing(a,t=side,useOutpost=true){
+ // Holding differs from initial occupation: a structure never scouts, funds or advances a pending deal.
+ return !army(1-t).some(u=>D(u,a)<8)&&
+   (army(t).some(u=>D(u,a)<8)||(useOutpost&&a.done&&outpostIn(a)?.t===t))
+}
+function outpostPlacement(a){
+ // Only the outpost action bypasses normal HQ construction bounds. It picks a
+ // clear footprint fully inside the one completed ring; all other builds keep canPlace().
+ const p=[P(a.x,a.z)]
+ for(const r of [3.7,5.4])for(let i=0;i<8;i++){const t=i*Math.PI/4;p.push(P(a.x+r*cos(t),a.z+r*sin(t)))}
+ return p.find(q=>D(q,a)+radius[9]<8&&Math.abs(q.x)+radius[9]<mx&&Math.abs(q.z)+radius[9]<mz&&
+  !units.some(u=>u.h>0&&D(u,q)<radius[u.k]+radius[9]+.6))
+}
+function buildOutpost(id){
+ if(!campaignRace())return 'Outposts require the new campaign'
+ const a=frontier.find(q=>q.i===id&&q.done)
+ if(!a||!controlsRing(a,side,false))return 'Complete and guard an uncontested ring first'
+ if(outpostIn(a))return 'This ring already has an outpost'
+ if(cash<cost[9])return 'Outpost costs '+cost[9]+' credits'
+ const p=outpostPlacement(a)
+ if(!p)return 'Clear a space inside this ring'
+ cash-=cost[9];spawn(9,side,p.x,p.z)
+}
+function portfolioWin(){
+ if(!frontier.every(a=>a.done))return
+ if(campaignRace()&&!frontier.every(a=>controlsRing(a)))return
+ campaignEndReason=side?'rival-portfolio':'player-portfolio'
+ finish(Number(side===0))
+}
+function guardRivalDeals(){
+ const guards=rivalPortfolio.guardIds??=[]
+ const ready=army().filter(u=>!u.retreat&&!u.collect)
+ for(const a of frontier.filter(x=>x.done)){
+  const outpost=outpostIn(a)
+  if(outpost?.t===side&&controlsRing(a,side)){
+   guards[a.i]=null
+   continue
+  }
+  let guard=ready.find(u=>u.id===guards[a.i])
+  if(!guard){
+   const unclaimed=ready.filter(u=>!guards.includes(u.id)&&!u.frontierGuard&&!u.raid&&!u.order)
+   // Keep one of the troops that actually completed the ring where possible.
+   guard=unclaimed.filter(u=>D(u,a)<8).sort((u,v)=>D(u,a)-D(v,a))[0]||
+     unclaimed.sort((u,v)=>D(u,a)-D(v,a))[0]
+   guards[a.i]=guard?.id??null
+  }
+  if(guard){
+   const index=rivalPortfolio.runnerIds.indexOf(guard.id)
+   if(index!==-1)rivalPortfolio.runnerIds.splice(index,1)
+   if(!guard.order&&D(guard,a)>1.5)guard.dest=P(a.x,a.z)
+   // Rival buys through the same public action and retains room for the next deal.
+   if(!outpost&&cash>=cost[9]+120&&!buildOutpost(a.i))guards[a.i]=null
+  }
+ }
+}
+function rivalPortfolioNotice(){
+ if(arena||!rivalPortfolio)return ''
+ const portfolio=rivalPortfolio.frontier,done=portfolio.filter(a=>a.done).length
+ const a=portfolio.find(a=>!a.done),held=portfolio.filter(a=>a.done&&controlsRing(a,1)).length
+ if(!a)return 'Rival portfolio completed • '+held+'/3 held'
+ if(!a.funded)return 'Rival '+done+'/3 completed · '+held+' held • '+(rivalPortfolio.runnerIds.length?'scouting':'preparing')
+ const left=Math.max(0,Math.ceil(dealTime(a)-a.work))
+ const state=army(0).some(u=>D(u,a)<8)||army(1).filter(u=>D(u,a)<8).length<ringCrew(a)?'paused':left+'s'
+ return 'Rival '+done+'/3 completed · '+held+' held • '+a.name+(a.plan?' ('+a.plan+')':' integration')+' • '+state
+}
+function rivalPaidArmy(){
+ const hold=120, log=rivalPortfolio.buildLog??=[]
+ const hq=bases[1]
+ const buy=k=>{
+  if(cash<cost[k]+hold)return false
+  let p
+  if(k>=2){
+   const slots=[]
+   for(const r of [11,16,22,26])for(let i=0;i<16;i++){
+    const a=i*Math.PI/8
+    slots.push(P(hq.x+r*cos(a),hq.z+r*sin(a)))
+   }
+   const rear=P(hq.x+5,hq.z-12)
+   p=slots.filter(p=>canPlace(k,p)).sort((a,b)=>D(a,rear)-D(b,rear))[0]
+   if(!p)return false
+  }
+  if(localAction({op:'buy',k,p}))return false
+  log.push([k,cost[k],Math.round(elapsed)]);if(log.length>80)log.shift()
+  return true
+ }
+ const has=k=>units.some(u=>u.t===side&&u.h>0&&u.k===k)
+ if(!has(2))buy(2)
+ else if(balance()<10&&!has(5))buy(5)
+ else if(!producer(0)&&elapsed<110&&balance()>=gridLoad[6])buy(6)
+ else if(!producer(1)&&balance()>=gridLoad[7])buy(7)
+ else if(jobs.length<2&&army().length+jobs.length<18){
+  if(producer(1))buy(1)
+  else if(producer(0)&&army().length<10)buy(0)
+ }
+ if(elapsed<80||elapsed-(rivalPortfolio.lastAssault??-1)<33)return
+ const paid=rivalPortfolio.paidTrainedIds=(rivalPortfolio.paidTrainedIds??[]).filter(id=>army().some(u=>u.id===id))
+ const excluded=[...rivalPortfolio.runnerIds,...(rivalPortfolio.guardIds??[])]
+ const squad=army().filter(u=>!excluded.includes(u.id)&&!u.frontierGuard&&!u.retreat&&!u.collect&&!u.order)
+ const trained=squad.filter(u=>paid.includes(u.id))
+ if(trained.length<2||squad.length<4||!bases[0]?.h)return
+ // Preserve at least one reserve and only raid with a genuinely reinforced force.
+ const old=selected
+ selected=[...trained,...squad.filter(u=>!paid.includes(u.id))].slice(0,Math.min(5,squad.length-1))
+ rivalPortfolio.lastAssaultPaid=selected.filter(u=>paid.includes(u.id)).length
+ orders(bases[0],bases[0])
+ selected=old
+ rivalPortfolio.assaults=(rivalPortfolio.assaults??0)+1
+ rivalPortfolio.lastAssault=elapsed
+}
+function tickRivalPortfolio(dt){
+ if(!rivalPortfolio||arena||ended)return
+ const before=rivalPortfolio.frontier.filter(a=>a.done).length
+ const announced=rivalPortfolio.frontier.find(a=>!a.done)?.funded
+ const decision=Math.floor(elapsed-dt)<Math.floor(elapsed)
+ asCampaignRival(()=>{
+  // Existing campaign economy rules: same starting budget, passive rate and earned truck receipts.
+  baseTick(dt)
+  const a=frontier.find(x=>!x.done)
+  if(decision&&elapsed>=20)guardRivalDeals()
+  if(decision&&a&&elapsed>=20){
+   const ready=army().filter(u=>!u.retreat&&!u.collect&&!rivalPortfolio.guardIds.includes(u.id))
+   const keep=ready.filter(u=>rivalPortfolio.runnerIds.includes(u.id))
+   const available=ready.filter(u=>!rivalPortfolio.runnerIds.includes(u.id)&&!u.frontierGuard&&!u.raid&&!u.order)
+     .sort((u,v)=>D(u,a)-D(v,a))
+   const crew=[...keep,...available].slice(0,ringCrew(a))
+   rivalPortfolio.runnerIds=crew.map(u=>u.id)
+   for(const [i,u] of crew.entries())if(!u.order){
+    // Approach DockIQ from the edge away from visible blue pressure, then
+    // spread inside the ring so a single scout never counts as two.
+    const threat=a.i===1&&army(0).find(v=>D(v,u)<(u.k===0?32:28)&&D(v,a)<13)
+    const hold=P(a.x+(ringCrew(a)>1?(i?2:-2):0),a.z)
+    const goal=threat&&D(u,a)>10?P(hold.x+(threat.x>=a.x?-4:4),hold.z):hold
+    if(D(u,goal)>1.5)u.dest=goal
+   }
+   // Plan choice uses rival-owned units only. A thin force values a real tank.
+   if(a.i!==1&&!a.plan)deal({site:a.i,plan:army().filter(v=>v.k===1).length<3?'Product':'Markets'})
+   if(!a.funded)deal({site:a.i,plan:'fund'})
+  }
+  if(decision&&elapsed>=20&&Math.round(elapsed)%3===0)rivalPaidArmy()
+  advanceFrontier(dt)
+ })
+ const after=rivalPortfolio.frontier.filter(a=>a.done).length
+ if(ended)return
+ if(after>before)say('Rival completed '+rivalPortfolio.frontier[after-1].name)
+ else if(!announced&&rivalPortfolio.frontier.find(a=>!a.done)?.funded)say(rivalPortfolioNotice())
+}
 function siteStatus(a){
  let near=u=>D(u,a)<8
- return units.some(u=>u.t!==side&&u.k<2&&u.h>0&&near(u))?'Contested':army().some(near)?'Secure':'Unoccupied'
+ return units.some(u=>u.t!==side&&u.k<2&&u.h>0&&near(u))?'Contested':army().filter(near).length>=ringCrew(a)?'Secure':'Unoccupied'
 }
 function deal(c){
  let a=frontier.find(x=>!x.done)
  if(!a||a.i!==c.site||!a.seen||siteStatus(a)!=='Secure')return 'Secure the active site first'
  if(!a.plan&&a.i!==1&&['Markets','Product'].includes(c.plan)){a.plan=c.plan;return}
  if(a.funded||c.plan!=='fund'||(!a.plan&&a.i!==1))return 'Check the current objective'
- let price=a.i===1?80:120
+ let price=dealPrice(a)
  if(cash<price)return 'Insufficient funds • Build a refinery'
  cash-=price;a.funded=true
 }
 function advanceFrontier(dt){
  let a=frontier.find(x=>!x.done)
- for(let b of frontier)if(b.done)cash+=dt*(b.plan==='Markets'?5:2)
- if(!a)return
+ for(let b of frontier)if(b.done&&(!campaignRace()||controlsRing(b)))cash+=dt*(b.plan==='Markets'?5:2)
+ if(!a){if(campaignRace())portfolioWin();return}
  if(elapsed<radarUntil||army().some(u=>D(u,a)<23))a.seen=true
  if(!a.funded||siteStatus(a)!=='Secure')return
  a.work+=dt
- if(a.work<(a.i===1?8:18))return
+ if(a.work<dealTime(a))return
  a.done=true
  if(a.plan==='Product')spawn(1,side,a.x+4,a.z+2)
  if(a.i===1)cash+=160
- if(a.i===2){if(arena){cash+=360;say('Portfolio complete • +360 credits')}else finish(1);return}
+ if(a.i===2){if(arena){cash+=360;say('Portfolio complete • +360 credits')}else portfolioWin();return}
  say(a.i===1?'DockIQ integrated • +160 credits':a.name+' scaled • '+(a.plan==='Product'?'Tank deployed':'Income +5/s'))
 }
 // Campaign sites, a funded deal, and the delivery are public. Other sightings
@@ -381,14 +547,14 @@ function contestFrontier(){
  let site=frontier.find(a=>!a.done)
  if(!site||elapsed<12)return
  let completed=site.i, enemies=army(1), guards=enemies.filter(u=>u.frontierGuard)
- let watchers=units.filter(u=>u.t===1&&u.h>0)
+ let watchers=units.filter(u=>u.t===1&&u.h>0&&u.k!==9)
  let visible=army(0).filter(u=>watchers.some(v=>D(u,v)<(v.k===4?45:v.k===0?32:v.k===8?14:28)))
  if(!completed&&!guards.length&&!site.funded&&!visible.some(u=>D(u,site)<10))return
  let limit=completed?2:1, changed=false
  site.patrolSent??=guards.length
  while(site.patrolSent<limit){
   let candidate=null
-  for(let u of enemies)if(!u.frontierGuard&&!u.retreat&&!u.collect&&!u.raid&&!u.order&&!u.dest&&(!candidate||D(u,site)<D(candidate,site)))candidate=u
+  for(let u of enemies)if(!rivalPortfolio?.runnerIds?.includes(u.id)&&!rivalPortfolio?.guardIds?.includes(u.id)&&!u.frontierGuard&&!u.retreat&&!u.collect&&!u.raid&&!u.order&&!u.dest&&(!candidate||D(u,site)<D(candidate,site)))candidate=u
   if(!candidate)break
   candidate.frontierGuard=guards.some(u=>u.frontierGuard===1)?2:1
   guards.push(candidate)
@@ -430,12 +596,13 @@ function contestFrontier(){
  }
 }
 function tick(dt){
-if(!guest()){remoteTick(dt);elapsed+=dt;supplyTick();if(arena)battleTick(dt);else advanceFrontier(dt);if(ended)return
+if(!guest()){remoteTick(dt);elapsed+=dt;supplyTick();if(arena)battleTick(dt);else{advanceFrontier(dt);tickRivalPortfolio(dt)}if(ended)return
 if(elapsed>msgEnd){$('tag').hidden=true;marker.visible=false}else marker.visible=true
 if(!arena){baseTick(dt)
-if(elapsed>=next)strategy()
+if(!campaignRace()&&elapsed>=next)strategy()
 if(Math.floor(elapsed-dt)<Math.floor(elapsed))contestFrontier()
-if(!wave)$('report').textContent='AI  /  First attack in '+Math.ceil(next-elapsed)+' s. Build defenses.'
+if(campaignRace())$('report').textContent='PORTFOLIO RACE • Rival raids use paid reinforcements.'
+else if(!wave)$('report').textContent='AI  /  First attack in '+Math.ceil(next-elapsed)+' s. Build defenses.'
 else if(next-elapsed<12)$('report').textContent='AI  /  Next wave in '+Math.ceil(next-elapsed)+' s.'
 }}
 let dx=(+!!keys.d)-(+!!keys.a)+joy.x,dz=(+!!keys.s)-(+!!keys.w)+joy.z
@@ -564,7 +731,7 @@ onkeydown=e=>{if($('lobby').open||$('brief').open)return;let k=e.key.toLowerCase
 onkeyup=e=>keys[e.key.toLowerCase()]=false
 onblur=()=>{keys={};fire=false;joy=P(0,0)}
 function pauseGame(title='Paused'){paused=true;onblur();if(document.pointerLockElement)document.exitPointerLock();$('title').textContent=title;$('info').innerHTML='<b>Protect your HQ. Destroy the red HQ or scale two companies and integrate an add-on.</b><br>Clear the fog with Scan or scout the gold diamond. Keep troops inside the ring and enemies out. Chair chooses Markets (+5 credits/s) or Product (+2/s and a tank). Growth costs 120 credits. Integrating DockIQ costs 80 and returns 160 plus 2/s.<br><br>Select a unit, then tap terrain to move or an enemy to attack. Shift adds units. Drag to pan. Shift-drag selects a squad. Ctrl or Alt + 1–9 saves it. Press its number to recall it. X stops movement.<br><br><b>Base</b> opens construction. A refinery sends a hauler for 65 credits per load. Lost haulers return after 18 s. Barracks train infantry and factories build tanks. A power shortage disables turrets and radar and slows production. Tap the queue to refund the last item.<br><br><b>Tools</b> lets you repair, sell or set a rally point. Scout with troops or use Scan to reveal all enemies for 8 s. The enemy HQ is always marked.<br><br><b>Zoom</b> with the wheel, pinch or + to enter your selected unit. Scroll back or press F to return. V opens ground view. Move with WASD or the joystick. Drag to aim and fire with Space, click or FIRE. P pauses the game.<br><br>At 01:00 and every two minutes after that, the Monterro rocket brings the skunk with fresh loot. Tap a crate to race for it. Unclaimed crates expire at the end of each two-minute cycle. Armor adds one full health bar. Rapid Fire doubles fire rate. Turbo adds 60% speed. The first unit to arrive keeps its upgrade until destroyed.<br><br>In multiplayer, the host controls time. Your allies can drive other units.';if(arena)$('info').innerHTML=$('info').innerHTML.replace(/<b>Protect.*?<br><br>Select/,'<b>Free for all • Last HQ standing wins.</b><br>Build within 30 m of your HQ. Every new base gets 25 seconds of building protection. Attack targets the enemy HQ nearest your camera. Select a unit and tap any rival HQ to choose another target. Companies grant income and reinforcements. A complete portfolio earns 360 extra credits.<br><br>Select').replace('Your allies can drive other units.','Each commander owns a separate army.');$('modal').showModal()}
-function finish(won){outcome=won;ended=true;pauseGame(won?'Victory!':'Defeat');$('info').textContent=(won?(frontier.every(a=>a.done)?'Two companies scaled. DockIQ integrated.':'Enemy HQ destroyed.'):'Your HQ was destroyed.')+' Time '+$('time').textContent+' • Waves '+wave;if(arena)$('info').textContent='HQ '+(arena.winner+1)+' wins • '+arena.teams.length+' commanders • '+$('time').textContent;$('resume').hidden=true}
+function finish(won){outcome=won;ended=true;pauseGame(won?'Victory!':'Defeat');$('info').textContent=(won?((campaignRace()?campaignEndReason==='player-portfolio':frontier.every(a=>a.done))?'Two companies scaled. DockIQ integrated.':'Enemy HQ destroyed.'):campaignEndReason==='rival-portfolio'?'Rival secured all three deals and won the portfolio race.':'Your HQ was destroyed.')+' Time '+$('time').textContent+(campaignRace()?' • Paid rival raids '+(rivalPortfolio.assaults??0):' • Waves '+wave);if(arena)$('info').textContent='HQ '+(arena.winner+1)+' wins • '+arena.teams.length+' commanders • '+$('time').textContent;$('resume').hidden=true}
 function resumeGame(){if(ended)return;$('modal').close();paused=false}
 $('modal').oncancel=e=>{e.preventDefault();resumeGame()};$('pause').onclick=()=>pauseGame();$('help').onclick=()=>pauseGame('Field manual');$('resume').onclick=resumeGame;$('reset').onclick=()=>location.reload()
 const mini=$('map').getContext('2d'),overlay=document.createElement('canvas'),g=overlay.getContext('2d')
@@ -577,7 +744,7 @@ let w=Math.ceil(innerWidth/4),h=Math.ceil(innerHeight/4)
 if(veil.width!==w||veil.height!==h){veil.width=w;veil.height=h}
 let c=fogCtx;c.globalCompositeOperation='source-over';c.clearRect(0,0,w,h);c.fillStyle='#06132b82';c.fillRect(0,0,w,h);c.globalCompositeOperation='destination-out'
 for(let u of units)if(!u.t){
-let sight=u.k===4&&grid>=0?45:u.k===8?14:u.k===0?32:28
+let sight=u.k===9?0:u.k===4&&grid>=0?45:u.k===8?14:u.k===0?32:28
 c.beginPath()
 for(let i=0;i<40;i++){let p=screenPoint(u.x+sin(i*Math.PI/20)*sight,0,u.z+cos(i*Math.PI/20)*sight);if(p)c.lineTo(p.x/4,p.y/4)}
 c.closePath();c.fillStyle='black';c.fill()}
@@ -587,7 +754,7 @@ let live=elapsed<radarUntil
 $('scan').textContent=live?'Live':elapsed<radarReady?Math.ceil(radarReady-elapsed)+'s':'Scan'
 $('scan').disabled=grid<0||elapsed<radarReady
 mini.save();mini.scale(150/mx,158/mz);mini.translate(mx,mz)
-if(!live){mini.beginPath();for(let u of units)if(!u.t){mini.moveTo(u.x,u.z);mini.arc(u.x,u.z,u.k===4&&grid>=0?45:u.k===8?14:u.k===0?32:28,0,7)}
+if(!live){mini.beginPath();for(let u of units)if(!u.t&&u.k!==9){mini.moveTo(u.x,u.z);mini.arc(u.x,u.z,u.k===4&&grid>=0?45:u.k===8?14:u.k===0?32:28,0,7)}
 mini.clip();mini.fillStyle='#377f8766';mini.fillRect(-mx,-mz,mx*2,mz*2)}
 else{mini.fillStyle='#24b29c88';mini.fillRect(-mx,-mz,mx*2,mz*2)}
 mini.restore()
@@ -622,7 +789,7 @@ if(controlled?.perks)$('tips').textContent=Math.ceil(who.h)+' HP • '+$('sel').
 tacticalHud();if(arena)arenaHud()
 }
 let last=performance.now()
-function loop(now){now=performance.now();let dt=Math.min(.3,(now-last)/1000);last=now;if(showcase){playDelivery(now);requestAnimationFrame(loop);return}if(!paused){if((active||guest())&&(!arena||arena.teams.length>1)){while(dt>0&&!paused){tick(Math.min(dt,.05));dt-=.05}}else{marker.visible=false;for(let u of units)u.sel.visible=selected.includes(u);$('report').textContent='AI  /  Ready. First wave after 35 s.'}draw()}requestAnimationFrame(loop)}
+function loop(now){now=performance.now();let dt=Math.min(.3,(now-last)/1000);last=now;if(showcase){playDelivery(now);requestAnimationFrame(loop);return}if(!paused){if((active||guest())&&(!arena||arena.teams.length>1)){while(dt>0&&!paused){tick(Math.min(dt,.05));dt-=.05}}else{marker.visible=false;for(let u of units)u.sel.visible=selected.includes(u);$('report').textContent=campaignRace()?'PORTFOLIO RACE • Scout the gold diamond.':'AI  /  Ready. First wave after 35 s.'}draw()}requestAnimationFrame(loop)}
 window.addEventListener("load",()=>requestAnimationFrame(loop))
 function renderer(){
 let canvas=document.createElement('canvas')

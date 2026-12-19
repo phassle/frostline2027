@@ -27,7 +27,8 @@ function hitLead(e){
  leadOrder(leadHit.a);return true
 }
 $('intel').onclick=e=>{
- let op=e.target.dataset.action,a=frontier.find(x=>!x.done)
+ let {action:op,outpost}=e.target.dataset,a=frontier.find(x=>!x.done)
+ if(outpost!==undefined)return issue({op:'outpost',site:Number(outpost)},'Outpost built')
  if(!op||!a)return
  if(op==='focus'||op==='send'){
   focus=P(a.x,a.z);zoom=48
@@ -37,22 +38,24 @@ $('intel').onclick=e=>{
 function paintFrontier(){
  leadHit=null
  let a=frontier.find(x=>!x.done)
- if(mode||!a)return
- let state=siteStatus(a),addon=a.i===1,c=state==='Contested'?'#ff8465':'#ffd37c'
+ const race=campaignRace(),held=race?frontier.filter(b=>b.done&&controlsRing(b,0)):[]
+ if(mode||(!a&&!race))return
+ let state=a?siteStatus(a):'Unoccupied',addon=a?.i===1,c=state==='Contested'?'#ff8465':'#ffd37c'
  g.save()
  for(let b of frontier){
-  if(b.i>a.i)break
-  let color=b.done?'#62f5d6':c
+  if(a&&b.i>a.i)break
+  let color=b.done?(!race||held.includes(b)?'#62f5d6':'#ff8465'):c
   mini.fillStyle=color;mini.save();mini.translate(150+b.x*150/mx,158+b.z*158/mz);mini.rotate(.785);mini.fillRect(-6,-6,12,12);mini.restore()
   let p=screenPoint(b.x,0,b.z)
   if(!p)continue
-  if(b.done){g.fillStyle=color;g.fillRect(p.x-4,p.y-4,8,8);continue}
+  if(b.done){g.fillStyle=color;g.fillRect(p.x-4,p.y-4,8,8);if(!race)continue}
   g.beginPath()
   for(let i=0;i<=48;i++){
    let q=screenPoint(b.x+8*cos(i*Math.PI/24),.15,b.z+8*sin(i*Math.PI/24))
    if(q)g.lineTo(q.x,q.y)
   }
   g.strokeStyle=color;g.lineWidth=2;g.setLineDash([6,5]);g.stroke();g.setLineDash([])
+  if(b.done)continue
   let y=p.y-42
   leadHit={x:p.x,y,a}
   g.fillStyle='#061d2bef';g.fillRect(p.x-58,y-12,116,24)
@@ -60,11 +63,21 @@ function paintFrontier(){
   g.fillText('◆ '+(a.seen?a.name.toUpperCase():'UNKNOWN')+' ↗',p.x,y+4)
  }
  g.restore()
+ const rival=rivalPortfolioNotice()
+ const holdStatus=race?'<br><small>Hold '+held.length+'/3 • Keep one combat unit or intact outpost in each completed ring.</small>':''
+ const outposts=race?frontier.filter(b=>b.done&&controlsRing(b,0,false)&&!outpostIn(b))
+  .map(b=>'<button data-outpost="'+b.i+'"'+(cash<cost[9]?' disabled':'')+'>Outpost at '+b.name+' ◆ '+cost[9]+'</button>').join(''):''
+ const rivalStatus=rival?'<br><small style="color:#ffac98">'+rival+'</small>':''
+ if(!a){
+  const html='<b>Portfolio funded</b><br>Secure all three completed rings at the same time to win.'+holdStatus+outposts+rivalStatus
+  if(previousIntel!==html){$('intel').innerHTML=html;previousIntel=html;$('route').textContent='PORTFOLIO • '+held.length+' OF 3 HELD'}
+  return
+ }
  let action=(key,title,style='')=>'<button class="'+style+'" data-action="'+key+'">'+title+'</button>'
  let title=a.seen?a.name+(addon?' · Add-on':' · Platform'):'Clear the fog'
  let body='',buttons='',duration=addon?8:18
  if(!a.seen||state!=='Secure'){
-  body=!a.seen?'Transaction • Scan or scout the gold diamond.':state==='Contested'?'Contested • Drive enemies out of the ring.':a.funded?'Progress paused. Return to the ring.':addon?'Transaction • Secure this shipping data add-on for FjordOps.':'Transaction • Move a squad into the ring.'
+  body=!a.seen?'Transaction • Scan or scout the gold diamond.':state==='Contested'?'Contested • Drive enemies out of the ring.':a.funded?'Progress paused. Return to the ring.':addon?(ringCrew(a)>1?'Transaction • Hold this ring with two combat units. One enemy contests it.':'Transaction • Secure this shipping data add-on for FjordOps.'):'Transaction • Move a squad into the ring.'
   buttons=action('send','Send squad','primary')
  }else if(!addon&&!a.plan){
   body='Chair • Expand abroad for +5/s or improve the product for a tank and +2/s.'
@@ -73,7 +86,7 @@ function paintFrontier(){
   body=addon?'Growth • Integrate into FjordOps for 160 credits and +2/s.':'Growth • '+(a.plan==='Markets'?'Launch in a new market.':'Upgrade the platform.')
   buttons=action('fund',(addon?'Integrate ◆ 80':'Invest ◆ 120'),'primary')
  }else body='Growth • Hold the ring for '+Math.ceil(duration-a.work)+'s. Keep enemies out.'
- let html='<b>'+title+'</b><br>'+body+'<br>'+buttons+action('focus','Locate')+(a.funded?'<progress max="'+duration+'" value="'+Math.floor(a.work)+'"></progress>':'')
+ let html='<b>'+title+'</b><br>'+body+'<br>'+buttons+action('focus','Locate')+(a.funded?'<progress max="'+duration+'" value="'+Math.floor(a.work)+'"></progress>':'')+holdStatus+outposts+rivalStatus
  if(previousIntel!==html){$('intel').innerHTML=html;previousIntel=html;$('route').textContent='NEXT FRONTIER  /  '+a.i+' OF 3 SECURED'}
 }
 
