@@ -53,22 +53,31 @@ if(!dry){
   const url=output.match(/https:\/\/frostline2027\.[a-z0-9-]+\.workers\.dev/i)?.[0]
   assert(url,'No workers.dev address found. Check the account subdomain.')
   const primary='https://frostline.phasslefy.ai'
+  const alias='https://frostline.phasslefy.com'
+  const previous='https://frostline2027.per-hassle-1b0.workers.dev'
+  // Check all player entry points, not just the current Wrangler hostname.
   const deadline=Date.now()+360000
-  for(const origin of [url,'https://frostline.phasslefy.com',primary]){
+  for(const origin of new Set([url,previous,alias,primary])){
     for(let i=0;;i++){
       try{
-        for(const suffix of ['/', '/?delivery=1']){
-          const page=await fetch(origin+suffix,{signal:AbortSignal.timeout(8000)})
-          assert(page.ok && new URL(page.url).search===suffix.slice(1) && (await page.text()).includes('Frostline 2027'),'Game or delivery unavailable on '+origin)
+        const fallbackOrigin=origin===alias||origin===previous
+        for(const suffix of ['/', '/?delivery=1', ...(fallbackOrigin?['/?legacy=1']:[])]){
+          const expected=new URL(suffix,origin)
+          const page=await fetch(expected,{redirect:'error',signal:AbortSignal.timeout(8000)})
+          assert(page.ok && page.url===expected.href,'Game or delivery unavailable on '+expected.href)
+          const html=await page.text()
+          assert(html.includes('Frostline 2027'),'Unexpected game response on '+origin)
+          assert.equal(html.includes("fetch(primary+'/ready'"),fallbackOrigin&&expected.searchParams.get('legacy')!=='1',
+            'Unexpected browser forwarding wrapper on '+expected.href)
         }
         if(origin===primary){
-          const ready=await fetch(primary+'/ready',{signal:AbortSignal.timeout(8000)})
-          assert(ready.ok && (await ready.text())==='Frostline 2027' && ready.headers.get('access-control-allow-origin')==='*','Redirect check unavailable')
+          const ready=await fetch(primary+'/ready',{redirect:'error',signal:AbortSignal.timeout(8000)})
+          assert(ready.ok && (await ready.text())==='Frostline 2027' && ready.headers.get('access-control-allow-origin')==='*' && ready.headers.get('cache-control')==='no-store','Redirect check unavailable')
         }
-        const supply=await fetch(origin+'/supply.js',{signal:AbortSignal.timeout(8000)})
+        const supply=await fetch(origin+'/supply.js',{redirect:'error',signal:AbortSignal.timeout(8000)})
         assert(supply.ok && (await supply.text()).includes('Special delivery'),'Delivery script unavailable')
         const ping=await fetch(origin+'/sync',{method:'POST',headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({op:'guest',code:crypto.randomUUID().slice(0,8).toUpperCase(),token:crypto.randomUUID(),input:{}}),signal:AbortSignal.timeout(8000)})
+          body:JSON.stringify({op:'guest',code:crypto.randomUUID().slice(0,8).toUpperCase(),token:crypto.randomUUID(),input:{}}),redirect:'error',signal:AbortSignal.timeout(8000)})
         const result=await ping.json()
         assert(ping.ok&&result.error==='Invalid room code','D1 relay unavailable')
         console.log('Verified game, delivery and relay on',origin)
