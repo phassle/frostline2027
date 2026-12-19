@@ -1,7 +1,9 @@
+const FrostlineTraining=require('./client/training-rules.js')
+require('./training-rules-test.cjs')
 const vm=require('vm'),fs=require('fs')
 let s=fs.readFileSync('client/game.js','utf8'),n=fs.readFileSync('client/network.js','utf8')
 let core=s.slice(s.indexOf('const names='),s.indexOf('let paths=')).replace(/function ring[\s\S]*?function spawn/,'let marker={position:{set(){}}};function ring(){return marker}function spawn').replace(/let obj=models.*?clone\(\)/,'let obj={visible:true,position:{set(){}},rotation:{}}').replace(/function burst[\s\S]*?function shoot/,'function burst(){} function shoot')
-const state=()=>{let c=vm.createContext({crypto,performance,setInterval(){},console});vm.runInContext(`let rand=()=>.5,scene={add(){},remove(){}},$=()=>({}),P=(x,z)=>({x,z}),clamp=(x,l,h)=>Math.max(l,Math.min(x,h)),D=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),cos=Math.cos,sin=Math.sin;function finish(won){ended=true;outcome=won};`+core+n,c);return x=>vm.runInContext(x,c)}
+const state=()=>{let c=vm.createContext({crypto,performance,setInterval(){},console,FrostlineTraining});vm.runInContext(`let rand=()=>.5,scene={add(){},remove(){}},$=()=>({}),P=(x,z)=>({x,z}),clamp=(x,l,h)=>Math.max(l,Math.min(x,h)),D=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),cos=Math.cos,sin=Math.sin;function finish(won){ended=true;outcome=won};`+core+n,c);return x=>vm.runInContext(x,c)}
 let host=state(),clients=Array.from({length:6},state)
 host("role='host';active=true")
 clients.forEach((f,i)=>f("role='guest';controlled=army()["+i+"];keys.w=true"))
