@@ -1,0 +1,6 @@
+{
+  "name": "frostline-browser-checks",
+  "private": true,
+  "scripts": { "test": "node --test domains.test.mjs" },
+  "devDependencies": { "@sparticuz/chromium": "158.0.1", "puppeteer-core": "26.3.0" }
+}
