@@ -183,3 +183,21 @@ assert.equal(server('outcome'),0)
 assert.equal(rival('outcome'),1)
 assert.equal(rivals[1]('outcome'),0)
 console.log('11-way PvP, isolated budgets, commands, queue, scan, shield, late join, host defeat and winner OK')
+
+// Campaign generators power each side under the same turret rules.
+for(const team of [0,1]){
+ const power=state();
+ const result=JSON.parse(power(`
+ const team=${team};
+ let gun=units.find(u=>u.t===team&&u.k===3), gen=units.find(u=>u.t===team&&u.k===5);
+ const removeOthers=units.filter(u=>u.k<2);for(let u of removeOthers)u.h=0;
+ let intruder=spawn(1,1-team,gun.x,gun.z+(team?22:-22));intruder.cd=1e5;
+ let voltage0=balance(team);tick(.05);let online=gun.cd>0;
+ while(gen.h>0)shoot(intruder,gen);
+ gun.cd=0;let voltage1=balance(team);tick(.05);let offline=gun.cd<=0;
+ const newGen=spawn(5,team,gen.x,gen.z);tick(.05);let voltage2=balance(team),restored=gun.cd>0;
+ JSON.stringify({voltage0,voltage1,voltage2,online,offline,restored})
+ `));
+ assert.deepEqual(result,{voltage0:team?35:25,voltage1:team?-25:-35,voltage2:team?35:25,online:true,offline:true,restored:true});
+ console.log('Campaign side',team,result);
+}

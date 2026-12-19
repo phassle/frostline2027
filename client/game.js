@@ -214,6 +214,7 @@ for(let t of [0,1]){let s=t?-1:1;spawn(2,t,s*17,s*50);spawn(3,t,-s*16,s*36);if(t
 for(let i=-1;i<=1;i++)spawn(1,t,i*6,s*(40+Math.abs(i)*3))
 for(let i=0;i<6;i++)spawn(0,t,(i-2.5)*2.65,s*(34+Math.abs(i-2.5)))}
 spawn(5,0,-23,54);spawn(6,0,-11,66);spawn(7,0,4,57);makeTruck(units.find(u=>u.k===2&&!u.t))
+spawn(5,1,-26,-40)
 const army=(t=side)=>units.filter(u=>u.t===t&&u.k<2&&u.h>0),pick=a=>selected=a
 pick(army().slice(0,3))
 function tone(freq,d=.08,v=.03){if(muted||!audio)return;let o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.type='triangle';o.frequency.value=freq;o.frequency.exponentialRampToValueAtTime(freq*.24,audio.currentTime+d);g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+d);o.start();o.stop(audio.currentTime+d)}
@@ -261,7 +262,7 @@ u.collect=0;if(!u.retreat){u.dest=null;u.order=u.savedTarget?.h>0?u.savedTarget:
 }
 const gridLoad=[0,0,15,20,0,-60,10,20,0]
 let radarUntil=-1,radarReady=0,jobs=[],rally=P(0,35),deliveries=0,grid=0,maintenance=-1,groups={},selectionBox=null
-function balance(){return 30-units.reduce((v,u)=>v+(u.t===side&&u.h>0?gridLoad[u.k]:0),0)}
+function balance(team=side){return 30-units.reduce((v,u)=>v+(u.t===team&&u.h>0?gridLoad[u.k]:0),0)}
 const producer=k=>units.find(u=>u.t===side&&u.h>0&&u.k===(k?7:6))
 function canPlace(k,p){return p&&Number.isFinite(p.z)&&Number.isFinite(p.x)&&(arena?D(p,faction(side))<30:p.z>=6&&p.z<=70&&Math.abs(p.x)<49)&&D(p,P(0,20))>radius[k]+5&&!units.some(u=>u.h>0&&D(u,p)<radius[u.k]+radius[k]+.6)}
 function localAction(c){
@@ -447,9 +448,10 @@ for(let b of units)if(b.t&&b.h>0&&detected(b)){let d=D(eye,b),v=Math.cos(aimAt(e
 if(d<min&&v>0&&Math.sqrt(Math.max(0,1-v*v))*d<radius[b.k]+.65&&Math.abs(cam.position.y+Math.tan(pitch)*d-(b.k>=2?2:1.4))<(b.k>=2?3:1.65)){best=b;min=d}}
 shoot(eye,best||P(eye.x-sin(yaw)*min,eye.z-cos(yaw)*min))}}}
 if(guest()){interpolate(dt);return}
+const campaignPower=arena?null:[balance(0),balance(1)]
 for(let a of units){
 if(a.h<=0||ended)continue;a.cd-=dt
-if(a!==controlled&&!drivers.has(a)&&range[a.k]&&(a.k!==3||(arena?arena.teams[a.t].grid>=0:a.t||grid>=0))){
+if(a!==controlled&&!drivers.has(a)&&range[a.k]&&(a.k!==3||((arena?arena.teams[a.t].grid:campaignPower[a.t])>=0))){
 let best=null,score=Infinity
 for(let b of units)if(b.t!==a.t&&b.h>0&&!protectedBase(b)){let d=D(a,b);if(d>range[a.k])continue
 let q=d*.5+b.h/hp[b.k]*6+(b.k==2?4:b.k===8||b.k===5?-3:0)-(a.k===1&&b.k===1?4:0)-(b===a.order?50:0)
