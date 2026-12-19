@@ -155,38 +155,35 @@ function resetField(){
  for(let e of effects)scene.remove(e.l)
  units=[];effects=[];bases=[];selected=[];groups={};placing=maintenance=-1
 }
-function startArena(){
- resetField();elapsed=wave=serial=0;active=false;seat=0
- arena={teams:[],size:104,winner:null}
- loot.forEach(a=>{a.owner=a.enemy=0;a.open=62.85+a.i*.72});lastPickup=null
- addBase('host');loadBase(arena.teams[0]);homeView()
-}
 function homeView(){
  let b=arena.teams[seat]
  focus=P(b.x,b.z);zoom=63;pick(army().filter(u=>u.k===1).slice(0,3))
 }
-function addBase(key){
- let n=arena.teams.length
+function planBase(n,key,time){
  // Opposite starting positions, then extra rings. Existing bases never move.
  let row=0,slot=n
  while(slot>=8*(row+1)){slot-=8*(row+1);row++}
  let angle=(row?slot/(8*(row+1)):[0,.5,.25,.75,.125,.625,.375,.875][slot])*Math.PI*2
  let x=Math.round(sin(angle)*(69+row*68)),z=20+Math.round(cos(angle)*(69+row*68))
  let at=(dx,dz)=>P(x+dx*cos(angle)+dz*sin(angle),z+dz*cos(angle)-dx*sin(angle))
- let team={key,x,z,shield:elapsed+25,dead:false,cash:580,rally:at(0,-22),mine:at(23,-12),jobs:[],deliveries:0,grid:25,radarReady:0,radarUntil:-1,
- frontier:frontier.map(a=>({...a,seen:false,plan:'',funded:false,done:false,work:0}))}
+ let team={key,x,z,shield:time+25,dead:false,cash:580,rally:at(0,-22),mine:at(23,-12),jobs:[],deliveries:0,grid:25,radarReady:0,radarUntil:-1,
+ frontier:frontier.map(({name,x,z,i})=>({name,x,z,i,seen:false,plan:'',funded:false,done:false,work:0}))}
+ let plan=[[4,0,0],[2,14,0],[8,20,-4],[5,-14,0],[6,-8,12],[7,8,12],[3,0,-10]]
+ for(let i=-1;i<=1;i++)plan.push([1,i*6,-16])
+ for(let j=0;j<6;j++)plan.push([0,(j-2.5)*2.65,-21])
+ return {team,size:Math.max(Math.abs(x)+34,Math.abs(z)+34,105+n*3),
+  units:plan.map(([k,dx,dz])=>({k,t:n,...at(dx,dz),heading:angle}))}
+}
+function addBase(key){
+ let n=arena.teams.length,{team,size,units:plan}=planBase(n,key,elapsed)
  arena.teams.push(team)
- arena.size=Math.max(arena.size,Math.abs(x)+34,Math.abs(z)+34,105+n*3)
+ arena.size=Math.max(arena.size,size)
  bounds()
- function put(k,dx,dz){
-  let p=at(dx,dz),u=spawn(k,n,p.x,p.z);u.heading=angle;return u
- }
- bases[n]=put(4,0,0)
- let refinery=put(2,14,0),truck=put(8,20,-4)
+ let [hq,refinery,truck]=plan.map(({k,t,x,z,heading})=>{
+  let u=spawn(k,t,x,z);u.heading=heading;return u
+ })
+ bases[n]=hq
  truck.home=refinery.id;truck.load=truck.mining=refinery.rebuild=0
- put(5,-14,0);put(6,-8,12);put(7,8,12);put(3,0,-10)
- for(let i=-1;i<=1;i++)put(1,i*6,-16)
- for(let j=0;j<6;j++)put(0,(j-2.5)*2.65,-21)
  if(n)active=true
  return n
 }
