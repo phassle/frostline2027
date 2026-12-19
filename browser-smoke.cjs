@@ -11,11 +11,12 @@ const puppeteer=require(process.env.PUPPETEER_CORE||'../bombadil-frostline/runne
  b=await puppeteer.launch({executablePath:process.env.CHROME||'/tmp/chromium',args:['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader']});
  const p=await b.newPage(),errors=[];p.on('pageerror',e=>errors.push(String(e)));
  const base='http://127.0.0.1:'+server.address().port;
- await p.goto(base);
+ await p.goto(base+'/?portfolio=0');
  await p.click('#skip');await p.waitForSelector('#brief[open]',{hidden:true});
  assert.equal(await p.evaluate(()=>rivalPortfolio),null);
  assert.deepEqual(await p.evaluate(()=>[frontier[1].x,frontier[1].z]),[-19,9]);
- await p.goto(base+'/?portfolio=1');
+ await p.goto(base);
+ assert.match(await p.$eval('#lesson',el=>el.textContent),/no scripted enemy waves/i);
  await p.click('#skip');await p.waitForSelector('#brief[open]',{hidden:true});
  const lines=await p.evaluate(()=>{
   paused=true;
@@ -70,6 +71,6 @@ const puppeteer=require(process.env.PUPPETEER_CORE||'../bombadil-frostline/runne
  },start.guard);
  assert.deepEqual(contested,{ordered:true,left:true,intact:true,income:5,contested:false,paused:0,destroyed:true,lost:true});
  assert.deepEqual(errors,[]);
- console.log('Chromium: normal URL unchanged; opt-in HUD visible; actual outpost build and map move clicked; retained income, opponent contest pause, and combat destruction/relinquish verified.');
+ console.log('Chromium: classic URL unchanged; portfolio HUD visible at the normal URL; actual outpost build and map move clicked; retained income, opponent contest pause, and combat destruction/relinquish verified.');
  }finally{await b?.close();server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

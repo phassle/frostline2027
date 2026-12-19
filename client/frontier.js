@@ -6,6 +6,10 @@ const briefing=[
 let pageNo=0,leadHit=null,previousIntel=''
 function showBrief(){
  let [tag,title,body]=briefing[pageNo]
+ if(campaignRace()){
+  if(pageNo===0)body='Protect your HQ. Win by completing and holding all three sites, or destroy the rival HQ.<br><br>The rival races for the same deals and pays for reinforcements. There are no scripted enemy waves in this campaign.'
+  if(pageNo===1)body+=' DockIQ needs two combat units. After a deal completes, leave one guard or build a paid outpost to keep the income.'
+ }
  $('chapter').textContent='0'+(pageNo+1)+' / 03   —   '+tag.toUpperCase()
  $('topic').textContent=title;$('lesson').innerHTML=body
  $('go').textContent=pageNo===2?'Enter battle':'Next  →'
