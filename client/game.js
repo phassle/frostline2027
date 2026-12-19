@@ -218,7 +218,7 @@ const army=(t=side)=>units.filter(u=>u.t===t&&u.k<2&&u.h>0),pick=a=>selected=a
 pick(army().slice(0,3))
 function tone(freq,d=.08,v=.03){if(muted||!audio)return;let o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.type='triangle';o.frequency.value=freq;o.frequency.exponentialRampToValueAtTime(freq*.24,audio.currentTime+d);g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+d);o.start();o.stop(audio.currentTime+d)}
 $('sound').onclick=()=>{audio??=new AudioContext();audio.resume();muted=!muted;$('sound').textContent=muted?'FX off':'FX on';tone(880)}
-function say(msg,routine=false){if(side)return;const tag=$('tag');tag.classList.toggle('routine',routine);tag.hidden=false;tag.textContent=msg;msgEnd=elapsed+3;tone(700)}
+function say(msg,routine=false){if(side)return;const tag=$('tag');tag.className=routine?'routine':'';tag.hidden=false;tag.textContent=msg;msgEnd=elapsed+3;tone(700)}
 let lastCombat=-10
 function burst(a,b,kill=false){lastCombat=elapsed;let v=V(a.x,mode==1&&a===controlled?cam.position.y-.28:1.55,a.z),w=V(b.x,b.k>=2?2:1.33,b.z),l=new T.Mesh(kill?new T.IcosahedronGeometry(1):new T.BoxGeometry(.115,.115,v.distanceTo(w)),new T.MeshBasicMaterial({color:kill?0xff8222:a.t?0xff3211:0xffbb29,transparent:true}));l.position.lerpVectors(v,w,.5);l.lookAt(w);scene.add(l);effects.push({l,life:kill?.46:.13,kill});tone(kill?115:a.k?180:370,kill?.45:.14,.052)}
 function shoot(a,b){burst(a,b);a.cd=rate[a.k]*(a.perks&2?.5:1);if(!b.obj||protectedBase(b))return;b.h-=damage[a.k]*(a===controlled||drivers.has(a)?1.55:1)*(a.k==0&&b.k==1?.7:1)
