@@ -49,6 +49,10 @@ body.reel #reel{padding-bottom:var(--dock)}
  body:not(.ground) #drop{bottom:89px}
 }
 #duel{background:var(--a);color:#082331}#lobby,#lobby *{touch-action:pan-y}#lobby{max-height:92dvh;overflow:auto}#lobby p{margin:9px 0}#lobby button{margin:3px}#roster{max-height:145px;overflow:auto;line-height:1.75;color:#ffdb97;font:13px monospace;white-space:pre-line}
+@media (max-width:690px), (pointer:coarse) and (max-height:540px){
+ #tag{height:max-content;max-width:76vw;white-space:normal;text-align:center;padding:4px 8px;font-size:11px}
+ #tag.routine{width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
 </style>
 <body><div id=hud><strong><i>/// </i>FROSTLINE <i>2027</i></strong><em></em><span id=money></span><span id=power></span><span id=count></span><span id=time>00:00</span><button id=net>Multiplayer</button><button id=music aria-label="Music" aria-pressed=false>♫ <span>Music</span></button><button id=sound>FX off</button><button id=help>?</button><button id=pause>Ⅱ</button></div>
 <section><button id=fold aria-label="Toggle mission details">−</button><small id=route>NEXT FRONTIER</small><div id=intel></div><div id=report></div><div id=cmd><button id=scan>Scan</button><button id=toolsBtn>Tools</button><button id=queueBtn title="Cancel last order" hidden></button></div></section>
