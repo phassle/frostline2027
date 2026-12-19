@@ -2,7 +2,7 @@ let role='',room='',secret='',partner=null,pilot=null,queue=[],seq=0,ack=0,match
 let session=crypto.randomUUID()
 const idUnit=id=>units.find(u=>u.id===id),guest=()=>role==='guest'
 function send(cmd){if(queue.length<25)queue.push({...cmd,n:++seq})}
-function snapshot(){if(arena)Object.assign(arena.teams[0],saveBase());return {arena,frontier,rivalPlan:arena?null:rivalPlan,jobs,rally,deliveries,radarReady,radarUntil,loot,lastPickup,cash,elapsed,next,wave,active,ack,peerSession,outcome,locks:[...drivers].map(([a,i])=>[a.id,i.session]),acks,answers,players:players.length+1,host:controlled?.id,paused,serial,units:units.map(u=>[u.id,u.k,u.t,+u.x.toFixed(3),+u.z.toFixed(3),u.h,u.heading,u.cd,u.dest,u.order?.id,u.raid?.id,u.retreat,u.perks,u.collect,u.savedTarget?.id,u.home,u.load,u.mining,u.rebuild,u.frontierGuard])}}
+function snapshot(){if(arena)Object.assign(arena.teams[0],saveBase());return {arena,frontier,rivalPlan:arena?null:rivalPlan,rivalPortfolio:arena?null:rivalPortfolio,campaignEndReason,jobs,rally,deliveries,radarReady,radarUntil,loot,lastPickup,cash,elapsed,next,wave,active,ack,peerSession,outcome,locks:[...drivers].map(([a,i])=>[a.id,i.session]),acks,answers,players:players.length+1,host:controlled?.id,paused,serial,units:units.map(u=>[u.id,u.k,u.t,+u.x.toFixed(3),+u.z.toFixed(3),u.h,u.heading,u.cd,u.dest,u.order?.id,u.raid?.id,u.retreat,u.perks,u.collect,u.savedTarget?.id,u.home,u.load,u.mining,u.rebuild,u.frontierGuard])}}
 function importState(s,resuming=false){
 if(!s?.units)return
 let init=false
@@ -17,6 +17,9 @@ if(s.arena){
  if(resuming&&idx===0)acks=s.acks||{}
 }
 if(s.frontier)frontier=s.frontier
+// A save predating the portfolio race keeps its original win/lose rules.
+rivalPortfolio=arena?null:s.rivalPortfolio??null
+campaignEndReason=s.campaignEndReason||''
 if(s.rivalPlan)rivalPlan=s.rivalPlan
 else if(resuming&&!arena)rivalPlan=freshRivalPlan()
 if(s.loot){loot=s.loot;lastPickup=s.lastPickup}
@@ -44,7 +47,7 @@ if(s.host&&s.host===controlled?.id){view(0);say('Host is driving this unit')}
 if(init){homeView();if(seat&&$('lobby').open)$('lobby').close()}
 if(s.outcome!==null&&!ended)finish(arena?Number(arena.winner===seat):s.outcome)
 if(arena){arena.hostPaused=s.paused;return}
-$('report').textContent=s.paused?'Host paused the game':('Wave '+wave+' • Next in '+Math.ceil(next-elapsed)+' s')
+$('report').textContent=s.paused?'Host paused the game':campaignRace()?'PORTFOLIO RACE • Rival raids use paid reinforcements.':('Wave '+wave+' • Next in '+Math.ceil(next-elapsed)+' s')
 }
 function commands(input){
  if(!arena)return executeCommands(input)
