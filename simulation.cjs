@@ -142,11 +142,11 @@ assert(plans('loot[0].owner===patrol[1].id&&patrol[1].perks===1'),'The in-world 
 assert.equal(plans('rivalPlan.kind'),'contest','A collected crate immediately ends the diversion')
 
 let arenaAI=state()
-arenaAI("startArena();addBase('rival');elapsed=15;Object.assign(army()[0],P(frontier[0].x,frontier[0].z));tick(1)")
+arenaAI("importState(initialArenaState(),true);addBase('rival');elapsed=15;Object.assign(army()[0],P(frontier[0].x,frontier[0].z));tick(1)")
 assert.equal(arenaAI('army(1).some(u=>u.frontierGuard)'),false,'Free-for-all remains player-controlled')
 console.log('Campaign AI: bounded frontier pressure, clearable pursuit, supply and mode isolation OK')
 let server=state(),rivals=Array.from({length:9},state)
-server("role='host';startArena()")
+server("role='host';importState(initialArenaState(),true)")
 function syncAll(){let data=server('JSON.stringify(snapshot())');for(let f of rivals)f('importState('+data+')')}
 for(let f of rivals){f("role='guest'");server("addBase('"+f("session")+"')")}
 syncAll()
