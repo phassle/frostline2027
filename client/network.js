@@ -2,7 +2,18 @@ let role='',room='',secret='',partner=null,pilot=null,queue=[],seq=0,ack=0,match
 let session=crypto.randomUUID()
 const idUnit=id=>units.find(u=>u.id===id),guest=()=>role==='guest'
 function send(cmd){if(queue.length<25)queue.push({...cmd,n:++seq})}
-function snapshot(){if(arena)Object.assign(arena.teams[0],saveBase());return {arena,frontier,jobs,rally,deliveries,radarReady,radarUntil,loot,lastPickup,cash,elapsed,next,wave,active,ack,peerSession,outcome,locks:[...drivers].map(([a,i])=>[a.id,i.session]),acks,answers,players:players.length+1,host:controlled?.id,paused,serial,units:units.map(u=>[u.id,u.k,u.t,+u.x.toFixed(3),+u.z.toFixed(3),u.h,u.heading,u.cd,u.dest,u.order?.id,u.raid?.id,u.retreat,u.perks,u.collect,u.savedTarget?.id,u.home,u.load,u.mining,u.rebuild])}}
+function unitRow(u){return [u.id,u.k,u.t,+u.x.toFixed(3),+u.z.toFixed(3),u.h,u.heading,u.cd,u.dest,u.order?.id,u.raid?.id,u.retreat,u.perks,u.collect,u.savedTarget?.id,u.home,u.load,u.mining,u.rebuild]}
+function snapshot(){if(arena)Object.assign(arena.teams[0],saveBase());return {arena,frontier,jobs,rally,deliveries,radarReady,radarUntil,loot,lastPickup,cash,elapsed,next,wave,active,ack,peerSession,outcome,locks:[...drivers].map(([a,i])=>[a.id,i.session]),acks,answers,players:players.length+1,host:controlled?.id,paused,serial,units:units.map(unitRow)}}
+function initialArenaState(){
+ const {team,size,units:plan}=planBase(0,'host',0)
+ const draft=plan.map((unit,i)=>({...unit,id:i+1,h:hp[unit.k],cd:0,dest:null}))
+ const [,refinery,truck]=draft
+ truck.home=refinery.id;truck.load=truck.mining=refinery.rebuild=0
+ return {arena:{teams:[team],size,winner:null},frontier:team.frontier,jobs:team.jobs,rally:team.rally,
+  deliveries:0,radarReady:0,radarUntil:-1,loot:loot.map((item,i)=>({...item,owner:0,enemy:0,open:62.85+i*.72})),
+  lastPickup:null,cash:team.cash,elapsed:0,next:35,wave:0,active:false,ack:0,peerSession:'',
+  outcome:null,locks:[],acks:{},answers:{},players:1,paused:false,serial:draft.length,units:draft.map(unitRow)}
+}
 function importState(s,resuming=false){
 if(!s?.units)return
 let init=false
@@ -82,7 +93,7 @@ effects=effects.filter(e=>e.life>0);if(elapsed>msgEnd)$('tag').hidden=true
 function controls(){
 let input={session,drive:controlled?.id,dx:(+!!keys.d)-(+!!keys.a)+joy.x,dz:(+!!keys.s)-(+!!keys.w)+joy.z,y:yaw,tilt:pitch,shot:!!(trigger||fire||keys[' ']),cmds:queue}
 trigger=false;return {...input,offer,stamp:++stamp}}
-async function request(op){let input=op==='guest'?(direct()?{session,direct:true}:controls()):null;let res=await fetch('/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:room,token:secret,op,input:op==='guest'?input:undefined,state:op==='host'||op==='new'?snapshot():undefined}),signal:AbortSignal.timeout(6000)})
+async function request(op,initialState){let input=op==='guest'?(direct()?{session,direct:true}:controls()):null;let res=await fetch('/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:room,token:secret,op,input:op==='guest'?input:undefined,state:op==='host'||op==='new'?(initialState??snapshot()):undefined}),signal:AbortSignal.timeout(6000)})
 if(!res.ok)throw Error('Server unreachable')
 let d=await res.json();if(d.error)throw Error(d.error);return d
 }
@@ -102,13 +113,15 @@ let saved=JSON.parse(localStorage.frostSave||'null')
 room=op==='new'?crypto.randomUUID().slice(0,8).toUpperCase():op==='resume'?saved.room:$('code').value.trim().toUpperCase()
 secret=op==='resume'?saved.secret:op==='guest'?(sessionStorage['guest.'+room]||crypto.randomUUID()):crypto.randomUUID()
 if(op==='guest')session=secret
-if(ffa)startArena()
-let d=await request(op)
+// Do not change the live world until the relay accepts the exact initial snapshot.
+let draft=ffa?initialArenaState():undefined
+let d=await request(op,draft)
 if(op==='guest'&&d.state.arena&&!d.online)throw Error('Host offline. Ask the host to resume.')
 if(op==='guest'&&d.state.arena&&d.state.outcome!==null)throw Error('Match over. Join a new room.')
 role=op==='guest'?'guest':'host'
 if(guest()){if(d.player)session=d.player;if(d.state.arena)sessionStorage['guest.'+room]=secret}
-if(d.state)importState(d.state,true)
+if(draft)importState(draft,true)
+else if(d.state)importState(d.state,true)
 if(!guest())localStorage.frostSave=JSON.stringify({room,secret})
 $('status').textContent='Room '+room+' • '+(guest()?'Connected':'Share this code with teammates')
 $('setup').hidden=true;$('leave').hidden=false;$('net').textContent=room
