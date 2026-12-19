@@ -218,17 +218,17 @@ const army=(t=side)=>units.filter(u=>u.t===t&&u.k<2&&u.h>0),pick=a=>selected=a
 pick(army().slice(0,3))
 function tone(freq,d=.08,v=.03){if(muted||!audio)return;let o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.type='triangle';o.frequency.value=freq;o.frequency.exponentialRampToValueAtTime(freq*.24,audio.currentTime+d);g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+d);o.start();o.stop(audio.currentTime+d)}
 $('sound').onclick=()=>{audio??=new AudioContext();audio.resume();muted=!muted;$('sound').textContent=muted?'FX off':'FX on';tone(880)}
-function say(msg){if(side)return;$('tag').hidden=false;$('tag').textContent=msg;msgEnd=elapsed+3;tone(700)}
+function say(msg,routine=false){if(side)return;const tag=$('tag');tag.classList.toggle('routine',routine);tag.hidden=false;tag.textContent=msg;msgEnd=elapsed+3;tone(700)}
 let lastCombat=-10
 function burst(a,b,kill=false){lastCombat=elapsed;let v=V(a.x,mode==1&&a===controlled?cam.position.y-.28:1.55,a.z),w=V(b.x,b.k>=2?2:1.33,b.z),l=new T.Mesh(kill?new T.IcosahedronGeometry(1):new T.BoxGeometry(.115,.115,v.distanceTo(w)),new T.MeshBasicMaterial({color:kill?0xff8222:a.t?0xff3211:0xffbb29,transparent:true}));l.position.lerpVectors(v,w,.5);l.lookAt(w);scene.add(l);effects.push({l,life:kill?.46:.13,kill});tone(kill?115:a.k?180:370,kill?.45:.14,.052)}
 function shoot(a,b){burst(a,b);a.cd=rate[a.k]*(a.perks&2?.5:1);if(!b.obj||protectedBase(b))return;b.h-=damage[a.k]*(a===controlled||drivers.has(a)?1.55:1)*(a.k==0&&b.k==1?.7:1)
 if(b.h<=0){burst(b,b,true);scene.remove(b.obj,b.sel);if(b===controlled)view(0);if(b.k===4)arena?defeat(b.t):finish(b.t)}}
 function move(a,x,z,d){if(a.perks&4)d*=1.6;let l=Math.hypot(x,z)||1;a.x=clamp(a.x+x*d/l,6-mx,mx-6);a.z=clamp(a.z+z*d/l,4-mz,mz-4)}
 function aimAt(a,b){return Math.atan2(a.x-b.x,a.z-b.z)}
-function orders(dest,target=null){if(arena&&arena.teams.length===1)return say('Waiting for the first rival');if(guest()){send({ids:selected.map(u=>u.id),p:P(dest.x,dest.z),target:target?.id});say('Order sent');return}active=true;if(!selected.length)return say('Select a soldier or tank first')
+function orders(dest,target=null){if(arena&&arena.teams.length===1)return say('Waiting for the first rival');if(guest()){send({ids:selected.map(u=>u.id),p:P(dest.x,dest.z),target:target?.id});say('Order sent',true);return}active=true;if(!selected.length)return say('Select a soldier or tank first')
 let n=Math.ceil(Math.sqrt(selected.length))
 selected.forEach((u,i)=>{u.dest=P(dest.x+(i%n-(n-1)/2)*4.4,dest.z+Math.floor(i/n)*4);u.order=target;u.retreat=false})
-marker.position.set(dest.x,.14,dest.z);say(target?'Attack confirmed':'Moving '+selected.length+' units')}
+marker.position.set(dest.x,.14,dest.z);say(target?'Attack confirmed':'Moving '+selected.length+' units',true)}
 function strategy(){let force=army(),left=0,right=0,tanks=force.filter(u=>u.k==1).length
 for(let u of units)if(!u.t&&u.k!=4){let power=[1,3,0,4,0,0,0,0,0][u.k];if(u.x<0)left+=power;else right+=power}
 let s=left<right?-1:1, flank=P(s*29,28),goal=units.find(u=>!u.t&&u.k===5&&u.x*s>0&&balance()<60)||units.find(u=>!u.t&&u.k==2&&u.x*s>0)||bases[0]
@@ -524,7 +524,7 @@ if(!m&&mode){focus=P(eye.x,eye.z);if(document.pointerLockElement)document.exitPo
 if(m)zoom=0;else zoom=57;mode=m;pitch=0;fire=false;joy=P(0,0);document.body.className=m?'ground'+(m==1?' fighting':''):'';$('fp').textContent=m?'↑ Overview':'FPV';$('aim').hidden=m!=1;active=true
 }
 $('fp').onclick=()=>view(mode?0:1);$('walk').onclick=()=>view(2)
-$('all').onclick=()=>{maintenance=placing=-1;pick(army());say('All selected')};$('attack').onclick=()=>{maintenance=placing=-1;if(!selected.length)pick(army());let target=arena?headquarters().filter(b=>b.t).sort((a,b)=>D(a,focus)-D(b,focus))[0]:bases[1]
+$('all').onclick=()=>{maintenance=placing=-1;pick(army());say('All selected',true)};$('attack').onclick=()=>{maintenance=placing=-1;if(!selected.length)pick(army());let target=arena?headquarters().filter(b=>b.t).sort((a,b)=>D(a,focus)-D(b,focus))[0]:bases[1]
 if(target)orders(target,target);else say('Waiting for rivals')}
 $('plus').onclick=()=>dolly(.68);$('minus').onclick=()=>dolly(1.38);$('home').onclick=()=>{if(arena)return homeView();focus=P(0,47);zoom=57}
 $('map').onpointerdown=e=>{let b=e.target.getBoundingClientRect();focus=P((e.clientX-b.left)/b.width*2*mx-mx,(e.clientY-b.top)/b.height*2*mz-mz)}
