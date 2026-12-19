@@ -10,7 +10,7 @@ if(path==='/ready' && url.hostname==='frostline.phasslefy.ai'){
   return new Response('Frostline 2027',{headers:{'Access-Control-Allow-Origin':'*','Cache-Control':'no-store'}})
 }
 // Check DNS and TLS from the player's network before leaving a working address.
-if((previous||alias) && (path==='/'||path==='/index.html') && !(previous && url.searchParams.get('legacy')==='1')){
+if((previous||alias) && (path==='/'||path==='/index.html') && url.searchParams.get('legacy')!=='1'){
   const check=\`<script>
   (()=>{
     const primary='https://frostline.phasslefy.ai'

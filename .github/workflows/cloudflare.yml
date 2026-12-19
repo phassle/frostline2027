@@ -31,6 +31,12 @@ jobs:
           node scripts/validate-artifact.mjs
           npm install --prefix "$RUNNER_TEMP/cf" --ignore-scripts --no-audit --no-fund wrangler@4.176.0
           PATH="$RUNNER_TEMP/cf/node_modules/.bin:$PATH" node scripts/cloudflare.mjs --dry-run
+      - name: Run local domain and multiplayer resume tests in Chromium
+        env:
+          FROSTLINE_ISOLATED_CONTAINER: '1'
+        run: |
+          npm ci --prefix tests/domains --ignore-scripts --no-audit --no-fund
+          npm test --prefix tests/domains
 
   publish:
     needs: verify

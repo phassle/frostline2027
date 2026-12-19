@@ -40,9 +40,21 @@ The build produces `dist/server/index.js`. The Worker serves the game and handle
 
 Every push to `main` runs the tests and deploys the game, delivery preview and multiplayer relay together on Cloudflare Workers. Pull requests run checks only. The workflow uses `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` from GitHub Actions secrets. `scripts/cloudflare.mjs` configures Wrangler and provisions the D1 database on the first deployment.
 
-The production address is `frostline.phasslefy.ai`. Both `frostline.phasslefy.com` and the original Workers URL forward game and delivery links to it once the primary site responds over HTTPS. If it is unavailable or you have already started playing, the game stays on the address you opened. Keep both custom domains attached to the `frostline2027` Worker in Cloudflare.
+The production address is `frostline.phasslefy.ai`. Both `frostline.phasslefy.com` and the original Workers URL forward game and delivery links to it once the primary site responds over HTTPS. The browser check preserves the path, query and fragment. If the primary is unreachable, gives the wrong readiness response, or you interact with the page first, the game stays on the address you opened. Keep both custom domains attached to the `frostline2027` Worker in Cloudflare; the deploy configuration does not manage those bindings.
 
-To resume a world hosted on the original Workers address, open [the original game](https://frostline2027.per-hassle-1b0.workers.dev/?legacy=1) in the same browser and choose **Multiplayer → Resume last world**. The host key stays in that browser.
+To resume a hosted world, reopen its exact original origin in the same browser and choose **Multiplayer → Resume last world**. Use [the original Workers game](https://frostline2027.per-hassle-1b0.workers.dev/?legacy=1) for a world saved there, or [the .com fallback game](https://frostline.phasslefy.com/?legacy=1) for one saved on .com. On .ai, use the regular play address. Host keys are scoped to the origin and are not transferred by forwarding.
+
+### Domain browser regression tests
+
+From the checkout root, with Node.js 24:
+
+```sh
+bash scripts/build.sh
+npm ci --prefix tests/domains
+npm test --prefix tests/domains
+```
+
+The same suite runs before deployment in CI. It uses pinned Chromium on Linux; set `CHROME` to an installed executable on other platforms. It runs the built Worker and an in-memory SQLite stand-in for D1 exclusively in the test process. Browser interception serves the three HTTPS origins locally, so the suite checks navigation, fallback and resume without Cloudflare credentials, public DNS/TLS, or real saved worlds. The existing production HTTP smoke runs separately after an authorized deployment.
 
 ## Source map
 
