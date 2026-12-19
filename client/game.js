@@ -270,7 +270,7 @@ let {op,k,p,id}=c,u=units.find(v=>v.id===id&&v.t===side&&v.h>0)
 if(op==='deal')return deal(c)
 if(op==='scan'){if(elapsed<radarReady||balance()<0)return 'Radar unavailable';radarUntil=elapsed+8;radarReady=elapsed+45;return}
 if(op==='stop'&&Array.isArray(c.ids)){for(let a of army())if(c.ids.includes(a.id)){a.dest=a.order=null}return}
-if(op==='cancel'){let job=jobs.pop();if(job)cash+=cost[job.k];return}
+if(op==='cancel'){let training={cash,jobs};FrostlineTraining.refundLast(training,cost);cash=training.cash;return}
 if(op==='rally'&&p&&Number.isFinite(p.x)&&Number.isFinite(p.z)){rally=P(clamp(p.x,9-mx,mx-9),clamp(p.z,8-mz,mz-8));return}
 if(op==='repair'&&u&&u.k>=2&&u.k!==8){
 if(u.h>=hp[u.k])return 'Already at full health'
@@ -279,15 +279,13 @@ let fix=Math.min(hp[u.k]-u.h,Math.floor(cash)*3);cash-=Math.ceil(fix/3);u.h+=fix
 if(op==='sell'&&u&&[2,3,5,6,7].includes(u.k)){
 cash+=Math.floor(cost[u.k]*.5*u.h/hp[u.k]);u.h=0;scene.remove(u.obj,u.sel);return}
 if(op!=='buy'||![0,1,2,3,5,6,7].includes(k))return 'Invalid target'
-if(cash<cost[k])return 'Insufficient funds'
 if(k<2){
-if(!producer(k))return 'Build a '+names[k?7:6]+' first'
-if(jobs.length>=12)return 'Queue full'
-jobs.push({k,time:k?7:3})
-}else{
+let training={cash,jobs},error=FrostlineTraining.enqueue(training,k,{cost,names,producer})
+cash=training.cash;return error
+}
+if(cash<cost[k])return 'Insufficient funds'
 if(!canPlace(k,p))return arena?'Build within 30 m of your HQ':'Choose clear ground in the south'
 let b=spawn(k,side,p.x,p.z);if(k===2)makeTruck(b)
-}
 cash-=cost[k]
 }
 function issue(c,msg){
@@ -320,13 +318,11 @@ u.heading=aimAt(u,target);move(u,target.x-u.x,target.z-u.z,dt*4.5)
 else{u.mining+=dt*(grid<0?.45:1);if(u.mining>=5)u.load=65}
 }
 for(let u of units)if(u.k===8&&!units.some(b=>b.id===u.home&&b.h>0)){u.h=0;scene.remove(u.obj,u.sel)}
-let j=jobs.find(a=>producer(a.k))
-if(j){
-j.time-=dt*(grid<0?.25:1)
-if(j.time<=0){
-let b=producer(j.k),p=exitPoint(b,j.k),u=spawn(j.k,side,p.x,p.z);u.dest=P(rally.x+rand()*5-2.5,rally.z+rand()*4-2)
-jobs.splice(jobs.indexOf(j),1);say(names[j.k]+' ready')}
-}}
+let ready=FrostlineTraining.advance(jobs,{dt,grid,producer})
+if(ready){
+let {kind,building}=ready,p=exitPoint(building,kind),u=spawn(kind,side,p.x,p.z);u.dest=P(rally.x+rand()*5-2.5,rally.z+rand()*4-2)
+say(names[kind]+' ready')}
+}
 function detected(u){return arena?.teams[seat].dead||elapsed<radarUntil||!u.t||u.k===4||units.some(a=>!a.t&&a.h>0&&D(a,u)<(a.k===4&&grid>=0?45:a.k===8?14:a.k===0?32:28))}
 // The host owns the campaign. Each secured site unlocks one new lead.
 const freshRivalPlan=()=>({seed:Math.floor(Math.random()*0x100000000),site:-1,until:0,kind:'contest',crate:-1,flank:1})
