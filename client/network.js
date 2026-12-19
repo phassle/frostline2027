@@ -24,7 +24,7 @@ if(s.rivalPlan)rivalPlan=s.rivalPlan
 else if(resuming&&!arena)rivalPlan=freshRivalPlan()
 if(s.loot){loot=s.loot;lastPickup=s.lastPickup}
 if(s.jobs){jobs=s.jobs;rally=s.rally;deliveries=s.deliveries;radarReady=s.radarReady;radarUntil=s.radarUntil}
-cash=s.cash;elapsed=s.elapsed;next=s.next;wave=s.wave;active=s.active;partner=idUnit(s.host)
+cash=s.cash;elapsed=s.elapsed;next=s.next;wave=s.wave;active=s.active
 if(arena)loadBase(arena.teams[seat])
 queue=queue.filter(c=>c.n>(s.acks?.[session]||0))
 locked=new Set((s.locks||[]).filter(pair=>pair[1]!==session).map(pair=>pair[0]))
@@ -35,13 +35,15 @@ for(let u of units)if(!ids.has(u.id)){scene.remove(u.obj,u.sel);if(u===controlle
 units=units.filter(u=>ids.has(u.id));selected=selected.filter(u=>ids.has(u.id))
 for(let [id,k,t,x,z,h,heading,cd,dest] of s.units){
 t=localTeam(t);let u=idUnit(id)
-if(u&&u.k!==k){scene.remove(u.obj,u.sel);units=units.filter(a=>a!==u);u=null}if(!u){u=spawn(k,t,x,z);u.id=id}
+if(u&&(u.k!==k||u.t!==t)){if(u===controlled)view(0);scene.remove(u.obj,u.sel);units=units.filter(a=>a!==u);u=null}if(!u){u=spawn(k,t,x,z);u.id=id}
 if(!resuming&&u.h>h)burst(u,u,true)
 Object.assign(u,{h,heading,cd,dest,tx:x,tz:z})
 if(resuming||D(u,P(x,z))>9){u.x=x;u.z=z}
 if(k===4)bases[t]=u
 }
+if(resuming){const byId=new Map(units.map(u=>[u.id,u]));units=s.units.map(([id])=>byId.get(id))}
 serial=s.serial
+partner=idUnit(s.host);selected=selected.map(u=>idUnit(u.id)).filter(u=>u?.t===0)
 for(let [id,,,,,,,,,o,raid,retreat,perks,collect,saved,home,load,mining,rebuild,frontierGuard] of s.units)Object.assign(idUnit(id),{order:idUnit(o),raid:idUnit(raid),retreat,perks,collect,savedTarget:idUnit(saved),home,load,mining,rebuild,frontierGuard})
 if(s.host&&s.host===controlled?.id){view(0);say('Host is driving this unit')}
 if(init){homeView();if(seat&&$('lobby').open)$('lobby').close()}

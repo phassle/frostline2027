@@ -208,17 +208,37 @@ function battleTick(dt){
  })
 }
 
-let serial=0,units=[],selected=[],effects=[],cash=580,elapsed=0,next=35,wave=0,mode=0,controlled,focus=P(0,47),zoom=57,yaw=0,pitch=0,eye=P(0,0),placing=-1,paused=false,ended=false,keys={},fire=false,audio,muted=true,msgEnd=0,joy=P(0,0),active=false
+const startPortfolioCampaign=()=>{
+ if(typeof location==='undefined')return false
+ const params=new URLSearchParams(location.search),requested=params.get('portfolio')
+ return !params.has('delivery')&&location.hash!=='#delivery'&&(requested===null||requested==='1')
+}
+const portfolioOptIn=startPortfolioCampaign()
+let serial=0,units=[],selected=[],effects=[],cash=portfolioOptIn?880:580,elapsed=0,next=35,wave=0,mode=0,controlled,focus=P(0,47),zoom=57,yaw=0,pitch=0,eye=P(0,0),placing=-1,paused=false,ended=false,keys={},fire=false,audio,muted=true,msgEnd=0,joy=P(0,0),active=false
 function ring(size,c){let m=new T.Mesh(new T.RingGeometry(size-.13,size,48),new T.MeshBasicMaterial({color:c,side:T.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.y=.12;scene.add(m);return m}
 let marker=ring(1,0x04ab93);marker.visible=false
 function spawn(k,t,x,z){let obj=models[t?1:0][k].clone(),u={id:++serial,x,z,k,t,obj,h:hp[k],cd:0,sel:ring(radius[k]+.6,0x00caa4),dest:null,order:null,heading:t?Math.PI:0}
 obj.position.set(x,0,z);obj.rotation.y=u.heading;scene.add(obj);u.sel.position.set(x,.1,z);units.push(u);return u}
 let bases=[spawn(4,0,-10,54),spawn(4,1,6,-59)]
-for(let t of [0,1]){let s=t?-1:1;spawn(2,t,s*17,s*50);spawn(3,t,-s*16,s*36);if(t)spawn(3,t,16,-38)
-for(let i=-1;i<=1;i++)spawn(1,t,i*6,s*(40+Math.abs(i)*3))
-for(let i=0;i<6;i++)spawn(0,t,(i-2.5)*2.65,s*(34+Math.abs(i-2.5)))}
-spawn(5,0,-23,54);spawn(6,0,-11,66);spawn(7,0,4,57);makeTruck(units.find(u=>u.k===2&&!u.t))
-spawn(5,1,-26,-40)
+if(portfolioOptIn){
+ // Rotate every starting unit around the midpoint of the two HQ positions.
+ // Both opening groups keep their refinery/hauler behind the front line.
+ for(const t of [0,1]){
+  const hq=bases[t],dir=t?-1:1
+  const at=(k,dx,dz)=>spawn(k,t,hq.x+dir*dx,hq.z+dir*dz)
+  const refinery=at(2,15,2),hauler=at(8,20,-3)
+  hauler.home=refinery.id;hauler.load=hauler.mining=refinery.rebuild=0
+  at(1,0,-12);at(0,-4,-17);at(0,4,-17)
+  at(5,-14,2);at(3,-10,-10)
+  if(t)at(3,10,-10)
+ }
+}else{
+ for(let t of [0,1]){let s=t?-1:1;spawn(2,t,s*17,s*50);spawn(3,t,-s*16,s*36);if(t)spawn(3,t,16,-38)
+ for(let i=-1;i<=1;i++)spawn(1,t,i*6,s*(40+Math.abs(i)*3))
+ for(let i=0;i<6;i++)spawn(0,t,(i-2.5)*2.65,s*(34+Math.abs(i-2.5)))}
+ spawn(5,0,-23,54);spawn(6,0,-11,66);spawn(7,0,4,57);makeTruck(units.find(u=>u.k===2&&!u.t))
+ spawn(5,1,-26,-40)
+}
 const army=(t=side)=>units.filter(u=>u.t===t&&u.k<2&&u.h>0),pick=a=>selected=a
 pick(army().slice(0,3))
 function tone(freq,d=.08,v=.03){if(muted||!audio)return;let o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.type='triangle';o.frequency.value=freq;o.frequency.exponentialRampToValueAtTime(freq*.24,audio.currentTime+d);g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+d);o.start();o.stop(audio.currentTime+d)}
@@ -338,17 +358,11 @@ function detected(u){return arena?.teams[seat].dead||elapsed<radarUntil||!u.t||u
 // The host owns the campaign. Each secured site unlocks one new lead.
 const freshRivalPlan=()=>({seed:Math.floor(Math.random()*0x100000000),site:-1,until:0,kind:'contest',crate:-1,flank:1})
 let rivalPlan=freshRivalPlan()
-const startPortfolioCampaign=()=>{
- if(typeof location==='undefined')return false
- const params=new URLSearchParams(location.search),requested=params.get('portfolio')
- return !params.has('delivery')&&location.hash!=='#delivery'&&(requested===null||requested==='1')
-}
-const portfolioOptIn=startPortfolioCampaign()
 let frontier=[['FjordOps',13,28],['DockIQ',portfolioOptIn?-26:-19,portfolioOptIn?-3:9],['PolarGrid',17,-17]].map(([name,x,z],i)=>({name,x,z,i,seen:false,plan:'',funded:false,work:0,done:false}))
 const dealPrice=a=>a.i===1?80:120
 const dealTime=a=>a.i===1?8:18
 let campaignEndReason=''
-let rivalPortfolio=portfolioOptIn?{cash,frontier:frontier.map(a=>({...a})),rally:P(6,-44),jobs:[],deliveries:0,
+let rivalPortfolio=portfolioOptIn?{cash:cash-cost[3],leanStart:true,frontier:frontier.map(a=>({...a})),rally:P(6,-44),jobs:[],deliveries:0,
  radarReady:0,radarUntil:-1,grid:0,runnerIds:[],guardIds:[],paidTrainedIds:[],buildLog:[],reinforcements:0,assaults:0,lastAssault:-1}:null
 function asCampaignRival(fn){
  const player=saveBase(),oldSide=side
@@ -445,7 +459,7 @@ function rivalPaidArmy(){
  }
  const has=k=>units.some(u=>u.t===side&&u.h>0&&u.k===k)
  if(!has(2))buy(2)
- else if(balance()<10&&!has(5))buy(5)
+ else if(!has(5)&&(balance()<10||rivalPortfolio.leanStart&&!producer(1)&&balance()<gridLoad[7]))buy(5)
  else if(!producer(0)&&elapsed<110&&balance()>=gridLoad[6])buy(6)
  else if(!producer(1)&&balance()>=gridLoad[7])buy(7)
  else if(jobs.length<2&&army().length+jobs.length<18){
@@ -735,7 +749,7 @@ $('stick').onpointermove=e=>{if(e.buttons)stickMove(e)};$('stick').onpointerup=$
 onkeydown=e=>{if($('lobby').open||$('brief').open)return;let k=e.key.toLowerCase();if(e.repeat)return;if(k=='p'&&!ended)return paused?resumeGame():pauseGame();if(paused)return;keys[k]=true;if(k=='f')view(mode?0:1);if(k=='escape'){if(mode)view(0);maintenance=placing=-1}if(k=='v'&&!mode)view(2);if(!mode&&/^[1-9]$/.test(k)){e.preventDefault();if(e.ctrlKey||e.altKey){groups[k]=selected.map(u=>u.id);say('Group '+k+' saved')}else{let squad=army().filter(u=>groups[k]?.includes(u.id));if(squad.length)pick(squad);else if(k==='1')pick(army());else say('Ctrl or Alt + '+k+' to save a group')}}if(!mode&&k==='x')issue({op:'stop',ids:selected.map(a=>a.id)},'Holding position');if(k==' ')e.preventDefault()}
 onkeyup=e=>keys[e.key.toLowerCase()]=false
 onblur=()=>{keys={};fire=false;joy=P(0,0)}
-function pauseGame(title='Paused'){paused=true;onblur();if(document.pointerLockElement)document.exitPointerLock();$('title').textContent=title;$('info').innerHTML='<b>Protect your HQ. Destroy the red HQ or scale two companies and integrate an add-on.</b><br>Clear the fog with Scan or scout the gold diamond. Keep troops inside the ring and enemies out. Chair chooses Markets (+5 credits/s) or Product (+2/s and a tank). Growth costs 120 credits. Integrating DockIQ costs 80 and returns 160 plus 2/s.<br><br>Select a unit, then tap terrain to move or an enemy to attack. Shift adds units. Drag to pan. Shift-drag selects a squad. Ctrl or Alt + 1–9 saves it. Press its number to recall it. X stops movement.<br><br><b>Base</b> opens construction. A refinery sends a hauler for 65 credits per load. Lost haulers return after 18 s. Barracks train infantry and factories build tanks. A power shortage disables turrets and radar and slows production. Tap the queue to refund the last item.<br><br><b>Tools</b> lets you repair, sell or set a rally point. Scout with troops or use Scan to reveal all enemies for 8 s. The enemy HQ is always marked.<br><br><b>Zoom</b> with the wheel, pinch or + to enter your selected unit. Scroll back or press F to return. V opens ground view. Move with WASD or the joystick. Drag to aim and fire with Space, click or FIRE. P pauses the game.<br><br>At 01:00 and every two minutes after that, the Monterro rocket brings the skunk with fresh loot. Tap a crate to race for it. Unclaimed crates expire at the end of each two-minute cycle. Armor adds one full health bar. Rapid Fire doubles fire rate. Turbo adds 60% speed. The first unit to arrive keeps its upgrade until destroyed.<br><br>In multiplayer, the host controls time. Your allies can drive other units.';if(arena)$('info').innerHTML=$('info').innerHTML.replace(/<b>Protect.*?<br><br>Select/,'<b>Free for all • Last HQ standing wins.</b><br>Build within 30 m of your HQ. Every new base gets 25 seconds of building protection. Attack targets the enemy HQ nearest your camera. Select a unit and tap any rival HQ to choose another target. Companies grant income and reinforcements. A complete portfolio earns 360 extra credits.<br><br>Select').replace('Your allies can drive other units.','Each commander owns a separate army.');$('modal').showModal()}
+function pauseGame(title='Paused'){paused=true;onblur();if(document.pointerLockElement)document.exitPointerLock();$('title').textContent=title;$('info').innerHTML='<b>Protect your HQ. Destroy the red HQ or scale two companies and integrate an add-on.</b><br>Clear the fog with Scan or scout the gold diamond. Keep troops inside the ring and enemies out. Chair chooses Markets (+5 credits/s) or Product (+2/s and a tank). Growth costs 120 credits. Integrating DockIQ costs 80 and returns 160 plus 2/s.<br><br>Select a unit, then tap terrain to move or an enemy to attack. Shift adds units. Drag to pan. Shift-drag selects a squad. Ctrl or Alt + 1–9 saves it. Press its number to recall it. X stops movement.<br><br><b>Base</b> opens construction. A refinery sends a hauler for 65 credits per load. Lost haulers return after 18 s. Barracks train infantry and factories build tanks. A power shortage disables turrets and radar and slows production. Tap the queue to refund the last item.<br><br><b>Tools</b> lets you repair, sell or set a rally point. Scout with troops or use Scan to reveal all enemies for 8 s. The enemy HQ is always marked.<br><br><b>Zoom</b> with the wheel, pinch or + to enter your selected unit. Scroll back or press F to return. V opens ground view. Move with WASD or the joystick. Drag to aim and fire with Space, click or FIRE. P pauses the game.<br><br>At 01:00 and every two minutes after that, the Monterro rocket brings the skunk with fresh loot. Tap a crate to race for it. Unclaimed crates expire at the end of each two-minute cycle. Armor adds one full health bar. Rapid Fire doubles fire rate. Turbo adds 60% speed. The first unit to arrive keeps its upgrade until destroyed.<br><br>In multiplayer, the host controls time. Your allies can drive other units.';if(campaignRace())$('info').innerHTML=$('info').innerHTML.replace('<b>Protect your HQ. Destroy the red HQ or scale two companies and integrate an add-on.</b>','<b>Protect your HQ. Destroy the red HQ or complete and hold all three rings at once.</b><br>DockIQ needs two combat units to complete. A guard or an uncontested 110-credit outpost holds a completed ring. The rival pays for reinforcements; there are no scripted waves.');if(arena)$('info').innerHTML=$('info').innerHTML.replace(/<b>Protect.*?<br><br>Select/,'<b>Free for all • Last HQ standing wins.</b><br>Build within 30 m of your HQ. Every new base gets 25 seconds of building protection. Attack targets the enemy HQ nearest your camera. Select a unit and tap any rival HQ to choose another target. Companies grant income and reinforcements. A complete portfolio earns 360 extra credits.<br><br>Select').replace('Your allies can drive other units.','Each commander owns a separate army.');$('modal').showModal()}
 function finish(won){outcome=won;ended=true;pauseGame(won?'Victory!':'Defeat');$('info').textContent=(won?((campaignRace()?campaignEndReason==='player-portfolio':frontier.every(a=>a.done))?'Two companies scaled. DockIQ integrated.':'Enemy HQ destroyed.'):campaignEndReason==='rival-portfolio'?'Rival secured all three deals and won the portfolio race.':'Your HQ was destroyed.')+' Time '+$('time').textContent+(campaignRace()?' • Paid rival raids '+(rivalPortfolio.assaults??0):' • Waves '+wave);if(arena)$('info').textContent='HQ '+(arena.winner+1)+' wins • '+arena.teams.length+' commanders • '+$('time').textContent;$('resume').hidden=true}
 function resumeGame(){if(ended)return;$('modal').close();paused=false}
 $('modal').oncancel=e=>{e.preventDefault();resumeGame()};$('pause').onclick=()=>pauseGame();$('help').onclick=()=>pauseGame('Field manual');$('resume').onclick=resumeGame;$('reset').onclick=()=>location.reload()
