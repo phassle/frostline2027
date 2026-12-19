@@ -548,9 +548,9 @@ $('stick').onpointermove=e=>{if(e.buttons)stickMove(e)};$('stick').onpointerup=$
 onkeydown=e=>{if($('lobby').open||$('brief').open)return;let k=e.key.toLowerCase();if(e.repeat)return;if(k=='p'&&!ended)return paused?resumeGame():pauseGame();if(paused)return;keys[k]=true;if(k=='f')view(mode?0:1);if(k=='escape'){if(mode)view(0);maintenance=placing=-1}if(k=='v'&&!mode)view(2);if(!mode&&/^[1-9]$/.test(k)){e.preventDefault();if(e.ctrlKey||e.altKey){groups[k]=selected.map(u=>u.id);say('Group '+k+' saved')}else{let squad=army().filter(u=>groups[k]?.includes(u.id));if(squad.length)pick(squad);else if(k==='1')pick(army());else say('Ctrl or Alt + '+k+' to save a group')}}if(!mode&&k==='x')issue({op:'stop',ids:selected.map(a=>a.id)},'Holding position');if(k==' ')e.preventDefault()}
 onkeyup=e=>keys[e.key.toLowerCase()]=false
 onblur=()=>{keys={};fire=false;joy=P(0,0)}
-function pauseGame(title='Paused'){paused=true;onblur();if(document.pointerLockElement)document.exitPointerLock();$('title').textContent=title;$('info').innerHTML='<b>Protect your HQ. Destroy the red HQ or scale two companies and integrate an add-on.</b><br>Clear the fog with Scan or scout the gold diamond. Keep troops inside the ring and enemies out. Chair chooses Markets (+5 credits/s) or Product (+2/s and a tank). Growth costs 120 credits. Integrating DockIQ costs 80 and returns 160 plus 2/s.<br><br>Select a unit, then tap terrain to move or an enemy to attack. Shift adds units. Drag to pan. Shift-drag selects a squad. Ctrl or Alt + 1–9 saves it. Press its number to recall it. X stops movement.<br><br><b>Base</b> opens construction. A refinery sends a hauler for 65 credits per load. Lost haulers return after 18 s. Barracks train infantry and factories build tanks. A power shortage disables turrets and radar and slows production. Tap the queue to refund the last item.<br><br><b>Tools</b> lets you repair, sell or set a rally point. Scout with troops or use Scan to reveal all enemies for 8 s. The enemy HQ is always marked.<br><br><b>Zoom</b> with the wheel, pinch or + to enter your selected unit. Scroll back or press F to return. V opens ground view. Move with WASD or the joystick. Drag to aim and fire with Space, click or FIRE. P pauses the game.<br><br>At 01:00 and every two minutes after that, the Monterro rocket brings the skunk with fresh loot. Tap a crate to race for it. Unclaimed crates expire at the end of each two-minute cycle. Armor adds one full health bar. Rapid Fire doubles fire rate. Turbo adds 60% speed. The first unit to arrive keeps its upgrade until destroyed.<br><br>In multiplayer, the host controls time. Your allies can drive other units.';if(arena)$('info').innerHTML=$('info').innerHTML.replace(/<b>Protect.*?<br><br>Select/,'<b>Free for all • Last HQ standing wins.</b><br>Build within 30 m of your HQ. Every new base gets 25 seconds of building protection. Attack targets the enemy HQ nearest your camera. Select a unit and tap any rival HQ to choose another target. Companies grant income and reinforcements. A complete portfolio earns 360 extra credits.<br><br>Select').replace('Your allies can drive other units.','Each commander owns a separate army.');$('modal').showModal()}
+function pauseGame(title='Paused'){paused=true;simulationClock.reset();onblur();if(document.pointerLockElement)document.exitPointerLock();$('title').textContent=title;$('info').innerHTML='<b>Protect your HQ. Destroy the red HQ or scale two companies and integrate an add-on.</b><br>Clear the fog with Scan or scout the gold diamond. Keep troops inside the ring and enemies out. Chair chooses Markets (+5 credits/s) or Product (+2/s and a tank). Growth costs 120 credits. Integrating DockIQ costs 80 and returns 160 plus 2/s.<br><br>Select a unit, then tap terrain to move or an enemy to attack. Shift adds units. Drag to pan. Shift-drag selects a squad. Ctrl or Alt + 1–9 saves it. Press its number to recall it. X stops movement.<br><br><b>Base</b> opens construction. A refinery sends a hauler for 65 credits per load. Lost haulers return after 18 s. Barracks train infantry and factories build tanks. A power shortage disables turrets and radar and slows production. Tap the queue to refund the last item.<br><br><b>Tools</b> lets you repair, sell or set a rally point. Scout with troops or use Scan to reveal all enemies for 8 s. The enemy HQ is always marked.<br><br><b>Zoom</b> with the wheel, pinch or + to enter your selected unit. Scroll back or press F to return. V opens ground view. Move with WASD or the joystick. Drag to aim and fire with Space, click or FIRE. P pauses the game.<br><br>At 01:00 and every two minutes after that, the Monterro rocket brings the skunk with fresh loot. Tap a crate to race for it. Unclaimed crates expire at the end of each two-minute cycle. Armor adds one full health bar. Rapid Fire doubles fire rate. Turbo adds 60% speed. The first unit to arrive keeps its upgrade until destroyed.<br><br>In multiplayer, the host controls time. Your allies can drive other units.';if(arena)$('info').innerHTML=$('info').innerHTML.replace(/<b>Protect.*?<br><br>Select/,'<b>Free for all • Last HQ standing wins.</b><br>Build within 30 m of your HQ. Every new base gets 25 seconds of building protection. Attack targets the enemy HQ nearest your camera. Select a unit and tap any rival HQ to choose another target. Companies grant income and reinforcements. A complete portfolio earns 360 extra credits.<br><br>Select').replace('Your allies can drive other units.','Each commander owns a separate army.');$('modal').showModal()}
 function finish(won){outcome=won;ended=true;pauseGame(won?'Victory!':'Defeat');$('info').textContent=(won?(frontier.every(a=>a.done)?'Two companies scaled. DockIQ integrated.':'Enemy HQ destroyed.'):'Your HQ was destroyed.')+' Time '+$('time').textContent+' • Waves '+wave;if(arena)$('info').textContent='HQ '+(arena.winner+1)+' wins • '+arena.teams.length+' commanders • '+$('time').textContent;$('resume').hidden=true}
-function resumeGame(){if(ended)return;$('modal').close();paused=false}
+function resumeGame(){if(ended)return;$('modal').close();paused=false;simulationClock.reset()}
 $('modal').oncancel=e=>{e.preventDefault();resumeGame()};$('pause').onclick=()=>pauseGame();$('help').onclick=()=>pauseGame('Field manual');$('resume').onclick=resumeGame;$('reset').onclick=()=>location.reload()
 const mini=$('map').getContext('2d'),overlay=document.createElement('canvas'),g=overlay.getContext('2d')
 overlay.style='position:fixed;inset:0;pointer-events:none';screenEl.after(overlay)
@@ -606,9 +606,53 @@ if(who?.perks&&(mode||selected.length===1))$('sel').textContent='#'+who.id+' •
 if(controlled?.perks)$('tips').textContent=Math.ceil(who.h)+' HP • '+$('sel').textContent
 tacticalHud();if(arena)arenaHud()
 }
-let last=performance.now()
-function loop(now){now=performance.now();let dt=Math.min(.3,(now-last)/1000);last=now;if(showcase){playDelivery(now);requestAnimationFrame(loop);return}if(!paused){if((active||guest())&&(!arena||arena.teams.length>1)){while(dt>0&&!paused){tick(Math.min(dt,.05));dt-=.05}}else{marker.visible=false;for(let u of units)u.sel.visible=selected.includes(u);$('report').textContent='AI  /  Ready. First wave after 35 s.'}draw()}requestAnimationFrame(loop)}
-window.addEventListener("load",()=>requestAnimationFrame(loop))
+const SIMULATION_STEP_MS=20, SIMULATION_CATCH_UP_MS=300
+function createSimulationClock({now,ready,beforeSteps,step}){
+ let last=0,budget=0,running=false
+ function reset(){last=now();budget=0;running=ready()}
+ function advance(){
+  const time=now(),delta=Math.max(0,time-last)
+  last=time
+  if(!ready()){budget=0;running=false;return}
+  // Do not catch up time spent paused, waiting for a rival, or before the first order.
+  if(!running){running=true;return}
+  // A slow/hidden tab can progress when timers run, but never replay a long suspension.
+  budget=Math.min(SIMULATION_CATCH_UP_MS,budget+delta)
+  if(budget<SIMULATION_STEP_MS)return
+  beforeSteps(time)
+  while(budget>=SIMULATION_STEP_MS&&ready()){
+   budget-=SIMULATION_STEP_MS
+   step(SIMULATION_STEP_MS/1000)
+  }
+  if(!ready()){budget=0;running=false}
+ }
+ return {reset,advance}
+}
+function simulationReady(){
+ return !showcase&&!paused&&!ended&&(active||guest())&&(!arena||arena.teams.length>1)
+}
+const simulationClock=createSimulationClock({
+ now:()=>performance.now(),ready:simulationReady,
+ // Apply queued host controls before the first step of each batch, independent of transport.
+ beforeSteps:now=>{if(role==='host'&&!waiting)applyInputs(now)},step:tick
+})
+function loop(now){
+ if(showcase)playDelivery(now)
+ else if(!paused){
+  if(!simulationReady()){
+   marker.visible=false
+   for(let u of units)u.sel.visible=selected.includes(u)
+   $('report').textContent='AI  /  Ready. First wave after 35 s.'
+  }
+  draw()
+ }
+ requestAnimationFrame(loop)
+}
+window.addEventListener("load",()=>{
+ simulationClock.reset()
+ setInterval(simulationClock.advance,SIMULATION_STEP_MS)
+ requestAnimationFrame(loop)
+})
 function renderer(){
 let canvas=document.createElement('canvas')
 if(canvas.getContext('webgl2',{antialias:true}))return new T.WebGLRenderer({canvas,antialias:true})

@@ -129,9 +129,9 @@ let sentFinal=false,players=[],population=1,acks={},answers={},drivers=new Map()
 function receive(i){
 if(!i?.session||!Number.isFinite(i.stamp)||i.stamp<=(inbox.get(i.session)?.stamp||0))return
 inbox.set(i.session,{...i,received:performance.now()})}
-function applyInputs(){
+function applyInputs(now=performance.now()){
 drivers.clear()
-for(let [key,i] of inbox){let age=performance.now()-i.received
+for(let [key,i] of inbox){let age=now-i.received
 if(age<1100)commands(i)
 if(age>12000){inbox.delete(key);delete answers[key];links.get(key)?.close();links.delete(key);channels.delete(key)}}
 locked=new Set([...drivers.keys()].map(a=>a.id))
@@ -146,12 +146,7 @@ async function respond(i){if(links.has(i.session))return
 try{let pc=peer(i.session);pc.ondatachannel=e=>wire(e.channel,i.session);await pc.setRemoteDescription(i.offer);answers[i.session]=await local(pc,await pc.createAnswer());setTimeout(()=>delete answers[i.session],15000)}catch{}}
 async function acceptAnswer(desc){if(!desc||accepted)return;accepted=true;try{await links.get('host').setRemoteDescription(desc)}catch{accepted=false}}
 setInterval(()=>{if(!role||waiting)return
-if(arena&&role==='host'&&arena.teams.length>1&&!ended&&!paused&&typeof last!=='undefined'){
- // Keep the host simulation moving on slower renderers.
- let now=performance.now(),delta=Math.min(1,(now-last)/1000)
- if(delta>.08){last=now;while(delta>0&&!paused){tick(Math.min(delta,.05));delta-=.05}}
-}
-if(!guest()&&!paused&&!ended)applyInputs();if(ended&&guest())return
+if(ended&&guest())return
 let data
 for(let [id,ch] of channels)if(ch.readyState==='open'&&ch.bufferedAmount<64000){
 if(!data){let obj=guest()?controls():snapshot();delete obj.answers;delete obj.offer;data=JSON.stringify(obj)}
