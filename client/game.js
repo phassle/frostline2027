@@ -338,7 +338,12 @@ function detected(u){return arena?.teams[seat].dead||elapsed<radarUntil||!u.t||u
 // The host owns the campaign. Each secured site unlocks one new lead.
 const freshRivalPlan=()=>({seed:Math.floor(Math.random()*0x100000000),site:-1,until:0,kind:'contest',crate:-1,flank:1})
 let rivalPlan=freshRivalPlan()
-const portfolioOptIn=typeof location!=='undefined'&&new URLSearchParams(location.search).get('portfolio')==='1'
+const startPortfolioCampaign=()=>{
+ if(typeof location==='undefined')return false
+ const params=new URLSearchParams(location.search),requested=params.get('portfolio')
+ return !params.has('delivery')&&location.hash!=='#delivery'&&(requested===null||requested==='1')
+}
+const portfolioOptIn=startPortfolioCampaign()
 let frontier=[['FjordOps',13,28],['DockIQ',portfolioOptIn?-26:-19,portfolioOptIn?-3:9],['PolarGrid',17,-17]].map(([name,x,z],i)=>({name,x,z,i,seen:false,plan:'',funded:false,work:0,done:false}))
 const dealPrice=a=>a.i===1?80:120
 const dealTime=a=>a.i===1?8:18
