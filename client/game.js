@@ -927,7 +927,7 @@ const simulationClock=createSimulationClock({
 })
 function loop(now){
  if(showcase)playDelivery(now)
- else if(!paused){
+ else if(!paused&&!$('opening').open){
   if(!simulationReady()){
    marker.visible=false
    for(let u of units)u.sel.visible=selected.includes(u)
