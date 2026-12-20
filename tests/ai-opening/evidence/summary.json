@@ -1,0 +1,1965 @@
+{
+  "smoke": {
+    "node": "v24.24.0",
+    "source": {
+      "client/game.js": "a9cf17f390f9dd0e3338f3eee16ec5eb8d3f7c67eb48675e21325fa1d356b5ff",
+      "client/network.js": "721c891b05513364d7e2bdef50c10cc1119fa163f214cbddebb01acac1f5642a",
+      "client/frontier.js": "2ccea3b51e89802c5ec92fc665b8f31c87da1579687c5ca434e7583b611b46c5"
+    },
+    "generator": "Microsoft PICT /o:2",
+    "matrixRows": 18,
+    "validPairs": 54,
+    "matchCalls": 116,
+    "finalist": {
+      "id": "late/three/normal/current",
+      "reserve": 110,
+      "turretLine": 13,
+      "repair": 0.45,
+      "turrets": 1,
+      "refineries": 3,
+      "econUntil": 75,
+      "infantry": 0,
+      "attackAt": 62,
+      "minAttack": 8,
+      "deals": true,
+      "markets": false,
+      "outpost": true,
+      "adapt": false,
+      "edge": 2,
+      "flank": 0,
+      "focus": false,
+      "harass": true,
+      "conditionalTower": false
+    },
+    "hill": [
+      {
+        "round": 0,
+        "before": {
+          "row": [
+            "late",
+            "three",
+            "normal",
+            "current"
+          ],
+          "score": [
+            2,
+            0,
+            -276.29999999999995
+          ]
+        },
+        "challenger": {
+          "row": [
+            "late",
+            "extended",
+            "normal",
+            "current"
+          ],
+          "score": [
+            2,
+            0,
+            -276.29999999999995
+          ]
+        },
+        "meaningfulGain": false
+      }
+    ],
+    "fresh": {
+      "cases": [
+        {
+          "name": "refinery-raid-west",
+          "seed": 910131,
+          "layout": 0.87,
+          "opponent": {
+            "id": "fresh-refinery-raid-west",
+            "reserve": 110,
+            "turretLine": 13,
+            "repair": 0.45,
+            "turrets": 2,
+            "refineries": 3,
+            "econUntil": 75,
+            "infantry": 0,
+            "attackAt": 27,
+            "minAttack": 5,
+            "deals": false,
+            "markets": false,
+            "outpost": true,
+            "adapt": false,
+            "edge": 2,
+            "flank": -30,
+            "focus": true,
+            "harass": true
+          },
+          "seat": 0
+        },
+        {
+          "name": "refinery-raid-west",
+          "seed": 910131,
+          "layout": 0.87,
+          "opponent": {
+            "id": "fresh-refinery-raid-west",
+            "reserve": 110,
+            "turretLine": 13,
+            "repair": 0.45,
+            "turrets": 2,
+            "refineries": 3,
+            "econUntil": 75,
+            "infantry": 0,
+            "attackAt": 27,
+            "minAttack": 5,
+            "deals": false,
+            "markets": false,
+            "outpost": true,
+            "adapt": false,
+            "edge": 2,
+            "flank": -30,
+            "focus": true,
+            "harass": true
+          },
+          "seat": 1
+        },
+        {
+          "name": "refinery-raid-east",
+          "seed": 910193,
+          "layout": 1.08,
+          "opponent": {
+            "id": "fresh-refinery-raid-east",
+            "reserve": 110,
+            "turretLine": 13,
+            "repair": 0.45,
+            "turrets": 1,
+            "refineries": 3,
+            "econUntil": 75,
+            "infantry": 0,
+            "attackAt": 30,
+            "minAttack": 5,
+            "deals": false,
+            "markets": false,
+            "outpost": true,
+            "adapt": false,
+            "edge": 2,
+            "flank": 28,
+            "focus": true,
+            "harass": true
+          },
+          "seat": 0
+        },
+        {
+          "name": "refinery-raid-east",
+          "seed": 910193,
+          "layout": 1.08,
+          "opponent": {
+            "id": "fresh-refinery-raid-east",
+            "reserve": 110,
+            "turretLine": 13,
+            "repair": 0.45,
+            "turrets": 1,
+            "refineries": 3,
+            "econUntil": 75,
+            "infantry": 0,
+            "attackAt": 30,
+            "minAttack": 5,
+            "deals": false,
+            "markets": false,
+            "outpost": true,
+            "adapt": false,
+            "edge": 2,
+            "flank": 28,
+            "focus": true,
+            "harass": true
+          },
+          "seat": 1
+        },
+        {
+          "name": "early-rush",
+          "seed": 910233,
+          "layout": 0.92,
+          "opponent": {
+            "id": "fresh-early-rush",
+            "reserve": 30,
+            "turretLine": 13,
+            "repair": 0.45,
+            "turrets": 0,
+            "refineries": 1,
+            "econUntil": 75,
+            "infantry": 0,
+            "attackAt": 12,
+            "minAttack": 3.5,
+            "deals": false,
+            "markets": false,
+            "outpost": true,
+            "adapt": false,
+            "edge": 2,
+            "flank": 0,
+            "focus": false,
+            "harass": true
+          },
+          "seat": 0
+        },
+        {
+          "name": "early-rush",
+          "seed": 910233,
+          "layout": 0.92,
+          "opponent": {
+            "id": "fresh-early-rush",
+            "reserve": 30,
+            "turretLine": 13,
+            "repair": 0.45,
+            "turrets": 0,
+            "refineries": 1,
+            "econUntil": 75,
+            "infantry": 0,
+            "attackAt": 12,
+            "minAttack": 3.5,
+            "deals": false,
+            "markets": false,
+            "outpost": true,
+            "adapt": false,
+            "edge": 2,
+            "flank": 0,
+            "focus": false,
+            "harass": true
+          },
+          "seat": 1
+        },
+        {
+          "name": "concentrated-armor",
+          "seed": 910277,
+          "layout": 1.04,
+          "opponent": {
+            "id": "fresh-concentrated-armor",
+            "reserve": 50,
+            "turretLine": 13,
+            "repair": 0.45,
+            "turrets": 0,
+            "refineries": 1,
+            "econUntil": 75,
+            "infantry": 0,
+            "attackAt": 26,
+            "minAttack": 6.5,
+            "deals": false,
+            "markets": false,
+            "outpost": true,
+            "adapt": false,
+            "edge": 2,
+            "flank": 0,
+            "focus": true,
+            "harass": true
+          },
+          "seat": 0
+        },
+        {
+          "name": "concentrated-armor",
+          "seed": 910277,
+          "layout": 1.04,
+          "opponent": {
+            "id": "fresh-concentrated-armor",
+            "reserve": 50,
+            "turretLine": 13,
+            "repair": 0.45,
+            "turrets": 0,
+            "refineries": 1,
+            "econUntil": 75,
+            "infantry": 0,
+            "attackAt": 26,
+            "minAttack": 6.5,
+            "deals": false,
+            "markets": false,
+            "outpost": true,
+            "adapt": false,
+            "edge": 2,
+            "flank": 0,
+            "focus": true,
+            "harass": true
+          },
+          "seat": 1
+        },
+        {
+          "name": "split-pressure",
+          "seed": 910311,
+          "layout": 0.97,
+          "opponent": {
+            "id": "fresh-split-pressure",
+            "reserve": 110,
+            "turretLine": 13,
+            "repair": 0.45,
+            "turrets": 1,
+            "refineries": 3,
+            "econUntil": 75,
+            "infantry": 8,
+            "attackAt": 29,
+            "minAttack": 6,
+            "deals": true,
+            "markets": false,
+            "outpost": true,
+            "adapt": true,
+            "edge": 2,
+            "flank": -20,
+            "focus": true,
+            "harass": true
+          },
+          "seat": 0
+        },
+        {
+          "name": "split-pressure",
+          "seed": 910311,
+          "layout": 0.97,
+          "opponent": {
+            "id": "fresh-split-pressure",
+            "reserve": 110,
+            "turretLine": 13,
+            "repair": 0.45,
+            "turrets": 1,
+            "refineries": 3,
+            "econUntil": 75,
+            "infantry": 8,
+            "attackAt": 29,
+            "minAttack": 6,
+            "deals": true,
+            "markets": false,
+            "outpost": true,
+            "adapt": true,
+            "edge": 2,
+            "flank": -20,
+            "focus": true,
+            "harass": true
+          },
+          "seat": 1
+        }
+      ],
+      "pairedNet": 1,
+      "raidNet": 1,
+      "compared": {
+        "baseline": {
+          "win": 5,
+          "timeout": 3,
+          "loss": 2
+        },
+        "candidate": {
+          "win": 6,
+          "timeout": 3,
+          "loss": 1
+        },
+        "improved": 1,
+        "regressed": 0,
+        "addedFastLosses": 0,
+        "commonWinCount": 5,
+        "commonWinMedianDeltaSeconds": 0,
+        "addedTimeouts": 0,
+        "pairs": [
+          {
+            "name": "refinery-raid-west",
+            "seed": 910131,
+            "seat": 0,
+            "baseline": "win",
+            "candidate": "win",
+            "baselineSeconds": 109.3,
+            "candidateSeconds": 121.6,
+            "delta": 0
+          },
+          {
+            "name": "refinery-raid-west",
+            "seed": 910131,
+            "seat": 1,
+            "baseline": "loss",
+            "candidate": "loss",
+            "baselineSeconds": 149,
+            "candidateSeconds": 149,
+            "delta": 0
+          },
+          {
+            "name": "refinery-raid-east",
+            "seed": 910193,
+            "seat": 0,
+            "baseline": "loss",
+            "candidate": "win",
+            "baselineSeconds": 144.9,
+            "candidateSeconds": 143.7,
+            "delta": 2
+          },
+          {
+            "name": "refinery-raid-east",
+            "seed": 910193,
+            "seat": 1,
+            "baseline": "timeout",
+            "candidate": "timeout",
+            "baselineSeconds": 170,
+            "candidateSeconds": 170,
+            "delta": 0
+          },
+          {
+            "name": "early-rush",
+            "seed": 910233,
+            "seat": 0,
+            "baseline": "win",
+            "candidate": "win",
+            "baselineSeconds": 136.9,
+            "candidateSeconds": 136.9,
+            "delta": 0
+          },
+          {
+            "name": "early-rush",
+            "seed": 910233,
+            "seat": 1,
+            "baseline": "win",
+            "candidate": "win",
+            "baselineSeconds": 134,
+            "candidateSeconds": 134,
+            "delta": 0
+          },
+          {
+            "name": "concentrated-armor",
+            "seed": 910277,
+            "seat": 0,
+            "baseline": "timeout",
+            "candidate": "timeout",
+            "baselineSeconds": 170,
+            "candidateSeconds": 170,
+            "delta": 0
+          },
+          {
+            "name": "concentrated-armor",
+            "seed": 910277,
+            "seat": 1,
+            "baseline": "timeout",
+            "candidate": "timeout",
+            "baselineSeconds": 170,
+            "candidateSeconds": 170,
+            "delta": 0
+          },
+          {
+            "name": "split-pressure",
+            "seed": 910311,
+            "seat": 0,
+            "baseline": "win",
+            "candidate": "win",
+            "baselineSeconds": 108.6,
+            "candidateSeconds": 149.2,
+            "delta": 0
+          },
+          {
+            "name": "split-pressure",
+            "seed": 910311,
+            "seat": 1,
+            "baseline": "win",
+            "candidate": "win",
+            "baselineSeconds": 145.3,
+            "candidateSeconds": 145.3,
+            "delta": 0
+          }
+        ]
+      },
+      "isolated": [
+        {
+          "name": "later-push",
+          "row": [
+            "late",
+            "three",
+            "normal",
+            "current"
+          ],
+          "control": "g3-0",
+          "baseline": {
+            "win": 5,
+            "timeout": 3,
+            "loss": 2
+          },
+          "candidate": {
+            "win": 6,
+            "timeout": 3,
+            "loss": 1
+          },
+          "improved": 1,
+          "regressed": 0,
+          "addedFastLosses": 0,
+          "commonWinCount": 5,
+          "commonWinMedianDeltaSeconds": 0,
+          "addedTimeouts": 0,
+          "pairs": [
+            {
+              "name": "refinery-raid-west",
+              "seed": 910131,
+              "seat": 0,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 109.3,
+              "candidateSeconds": 121.6,
+              "delta": 0
+            },
+            {
+              "name": "refinery-raid-west",
+              "seed": 910131,
+              "seat": 1,
+              "baseline": "loss",
+              "candidate": "loss",
+              "baselineSeconds": 149,
+              "candidateSeconds": 149,
+              "delta": 0
+            },
+            {
+              "name": "refinery-raid-east",
+              "seed": 910193,
+              "seat": 0,
+              "baseline": "loss",
+              "candidate": "win",
+              "baselineSeconds": 144.9,
+              "candidateSeconds": 143.7,
+              "delta": 2
+            },
+            {
+              "name": "refinery-raid-east",
+              "seed": 910193,
+              "seat": 1,
+              "baseline": "timeout",
+              "candidate": "timeout",
+              "baselineSeconds": 170,
+              "candidateSeconds": 170,
+              "delta": 0
+            },
+            {
+              "name": "early-rush",
+              "seed": 910233,
+              "seat": 0,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 136.9,
+              "candidateSeconds": 136.9,
+              "delta": 0
+            },
+            {
+              "name": "early-rush",
+              "seed": 910233,
+              "seat": 1,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 134,
+              "candidateSeconds": 134,
+              "delta": 0
+            },
+            {
+              "name": "concentrated-armor",
+              "seed": 910277,
+              "seat": 0,
+              "baseline": "timeout",
+              "candidate": "timeout",
+              "baselineSeconds": 170,
+              "candidateSeconds": 170,
+              "delta": 0
+            },
+            {
+              "name": "concentrated-armor",
+              "seed": 910277,
+              "seat": 1,
+              "baseline": "timeout",
+              "candidate": "timeout",
+              "baselineSeconds": 170,
+              "candidateSeconds": 170,
+              "delta": 0
+            },
+            {
+              "name": "split-pressure",
+              "seed": 910311,
+              "seat": 0,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 108.6,
+              "candidateSeconds": 149.2,
+              "delta": 0
+            },
+            {
+              "name": "split-pressure",
+              "seed": 910311,
+              "seat": 1,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 145.3,
+              "candidateSeconds": 145.3,
+              "delta": 0
+            }
+          ]
+        },
+        {
+          "name": "extra-economy",
+          "row": [
+            "current",
+            "extended",
+            "normal",
+            "current"
+          ],
+          "control": "g3-0",
+          "baseline": {
+            "win": 5,
+            "timeout": 3,
+            "loss": 2
+          },
+          "candidate": {
+            "win": 5,
+            "timeout": 3,
+            "loss": 2
+          },
+          "improved": 0,
+          "regressed": 0,
+          "addedFastLosses": 0,
+          "commonWinCount": 5,
+          "commonWinMedianDeltaSeconds": 0,
+          "addedTimeouts": 0,
+          "pairs": [
+            {
+              "name": "refinery-raid-west",
+              "seed": 910131,
+              "seat": 0,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 109.3,
+              "candidateSeconds": 109.3,
+              "delta": 0
+            },
+            {
+              "name": "refinery-raid-west",
+              "seed": 910131,
+              "seat": 1,
+              "baseline": "loss",
+              "candidate": "loss",
+              "baselineSeconds": 149,
+              "candidateSeconds": 149,
+              "delta": 0
+            },
+            {
+              "name": "refinery-raid-east",
+              "seed": 910193,
+              "seat": 0,
+              "baseline": "loss",
+              "candidate": "loss",
+              "baselineSeconds": 144.9,
+              "candidateSeconds": 144.9,
+              "delta": 0
+            },
+            {
+              "name": "refinery-raid-east",
+              "seed": 910193,
+              "seat": 1,
+              "baseline": "timeout",
+              "candidate": "timeout",
+              "baselineSeconds": 170,
+              "candidateSeconds": 170,
+              "delta": 0
+            },
+            {
+              "name": "early-rush",
+              "seed": 910233,
+              "seat": 0,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 136.9,
+              "candidateSeconds": 136.9,
+              "delta": 0
+            },
+            {
+              "name": "early-rush",
+              "seed": 910233,
+              "seat": 1,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 134,
+              "candidateSeconds": 134,
+              "delta": 0
+            },
+            {
+              "name": "concentrated-armor",
+              "seed": 910277,
+              "seat": 0,
+              "baseline": "timeout",
+              "candidate": "timeout",
+              "baselineSeconds": 170,
+              "candidateSeconds": 170,
+              "delta": 0
+            },
+            {
+              "name": "concentrated-armor",
+              "seed": 910277,
+              "seat": 1,
+              "baseline": "timeout",
+              "candidate": "timeout",
+              "baselineSeconds": 170,
+              "candidateSeconds": 170,
+              "delta": 0
+            },
+            {
+              "name": "split-pressure",
+              "seed": 910311,
+              "seat": 0,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 108.6,
+              "candidateSeconds": 108.6,
+              "delta": 0
+            },
+            {
+              "name": "split-pressure",
+              "seed": 910311,
+              "seat": 1,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 145.3,
+              "candidateSeconds": 145.3,
+              "delta": 0
+            }
+          ]
+        },
+        {
+          "name": "paid-repair",
+          "row": [
+            "current",
+            "three",
+            "sooner",
+            "current"
+          ],
+          "control": "g3-0",
+          "baseline": {
+            "win": 5,
+            "timeout": 3,
+            "loss": 2
+          },
+          "candidate": {
+            "win": 7,
+            "timeout": 1,
+            "loss": 2
+          },
+          "improved": 2,
+          "regressed": 0,
+          "addedFastLosses": 0,
+          "commonWinCount": 5,
+          "commonWinMedianDeltaSeconds": 0,
+          "addedTimeouts": 0,
+          "pairs": [
+            {
+              "name": "refinery-raid-west",
+              "seed": 910131,
+              "seat": 0,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 109.3,
+              "candidateSeconds": 109.3,
+              "delta": 0
+            },
+            {
+              "name": "refinery-raid-west",
+              "seed": 910131,
+              "seat": 1,
+              "baseline": "loss",
+              "candidate": "loss",
+              "baselineSeconds": 149,
+              "candidateSeconds": 160.5,
+              "delta": 0
+            },
+            {
+              "name": "refinery-raid-east",
+              "seed": 910193,
+              "seat": 0,
+              "baseline": "loss",
+              "candidate": "loss",
+              "baselineSeconds": 144.9,
+              "candidateSeconds": 151.4,
+              "delta": 0
+            },
+            {
+              "name": "refinery-raid-east",
+              "seed": 910193,
+              "seat": 1,
+              "baseline": "timeout",
+              "candidate": "timeout",
+              "baselineSeconds": 170,
+              "candidateSeconds": 170,
+              "delta": 0
+            },
+            {
+              "name": "early-rush",
+              "seed": 910233,
+              "seat": 0,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 136.9,
+              "candidateSeconds": 136.9,
+              "delta": 0
+            },
+            {
+              "name": "early-rush",
+              "seed": 910233,
+              "seat": 1,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 134,
+              "candidateSeconds": 146.8,
+              "delta": 0
+            },
+            {
+              "name": "concentrated-armor",
+              "seed": 910277,
+              "seat": 0,
+              "baseline": "timeout",
+              "candidate": "win",
+              "baselineSeconds": 170,
+              "candidateSeconds": 156.5,
+              "delta": 1
+            },
+            {
+              "name": "concentrated-armor",
+              "seed": 910277,
+              "seat": 1,
+              "baseline": "timeout",
+              "candidate": "win",
+              "baselineSeconds": 170,
+              "candidateSeconds": 168.1,
+              "delta": 1
+            },
+            {
+              "name": "split-pressure",
+              "seed": 910311,
+              "seat": 0,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 108.6,
+              "candidateSeconds": 108.6,
+              "delta": 0
+            },
+            {
+              "name": "split-pressure",
+              "seed": 910311,
+              "seat": 1,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 145.3,
+              "candidateSeconds": 145.3,
+              "delta": 0
+            }
+          ]
+        },
+        {
+          "name": "conditional-tower",
+          "row": [
+            "current",
+            "three",
+            "normal",
+            "conditional"
+          ],
+          "control": "current/three/normal/fixed",
+          "baseline": {
+            "win": 6,
+            "timeout": 2,
+            "loss": 2
+          },
+          "candidate": {
+            "win": 6,
+            "timeout": 3,
+            "loss": 1
+          },
+          "improved": 1,
+          "regressed": 0,
+          "addedFastLosses": 0,
+          "commonWinCount": 6,
+          "commonWinMedianDeltaSeconds": -0.95,
+          "addedTimeouts": 1,
+          "pairs": [
+            {
+              "name": "refinery-raid-west",
+              "seed": 910131,
+              "seat": 0,
+              "baseline": "timeout",
+              "candidate": "timeout",
+              "baselineSeconds": 170,
+              "candidateSeconds": 170,
+              "delta": 0
+            },
+            {
+              "name": "refinery-raid-west",
+              "seed": 910131,
+              "seat": 1,
+              "baseline": "loss",
+              "candidate": "loss",
+              "baselineSeconds": 158.7,
+              "candidateSeconds": 156.7,
+              "delta": 0
+            },
+            {
+              "name": "refinery-raid-east",
+              "seed": 910193,
+              "seat": 0,
+              "baseline": "loss",
+              "candidate": "timeout",
+              "baselineSeconds": 157.2,
+              "candidateSeconds": 170,
+              "delta": 1
+            },
+            {
+              "name": "refinery-raid-east",
+              "seed": 910193,
+              "seat": 1,
+              "baseline": "timeout",
+              "candidate": "timeout",
+              "baselineSeconds": 170,
+              "candidateSeconds": 170,
+              "delta": 0
+            },
+            {
+              "name": "early-rush",
+              "seed": 910233,
+              "seat": 0,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 162.7,
+              "candidateSeconds": 135.2,
+              "delta": 0
+            },
+            {
+              "name": "early-rush",
+              "seed": 910233,
+              "seat": 1,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 134,
+              "candidateSeconds": 134,
+              "delta": 0
+            },
+            {
+              "name": "concentrated-armor",
+              "seed": 910277,
+              "seat": 0,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 131.4,
+              "candidateSeconds": 140.4,
+              "delta": 0
+            },
+            {
+              "name": "concentrated-armor",
+              "seed": 910277,
+              "seat": 1,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 169.1,
+              "candidateSeconds": 164,
+              "delta": 0
+            },
+            {
+              "name": "split-pressure",
+              "seed": 910311,
+              "seat": 0,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 109.5,
+              "candidateSeconds": 107.6,
+              "delta": 0
+            },
+            {
+              "name": "split-pressure",
+              "seed": 910311,
+              "seat": 1,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 145.3,
+              "candidateSeconds": 145.3,
+              "delta": 0
+            }
+          ]
+        }
+      ]
+    },
+    "checks": {
+      "pairedNet": false,
+      "regressions": true,
+      "fastLosses": true,
+      "timeouts": true,
+      "refineryRaids": true,
+      "legalAndResourceInvariants": true,
+      "originalRaidFixturesRecovered": false,
+      "finalistBrowserPlaytestVerified": false,
+      "fullRun": false
+    },
+    "decision": "hold",
+    "acceptedPurchases": 3871,
+    "completedPurchases": 3723,
+    "acceptedRepairs": 459,
+    "sha256": "1a288d0203d54a725b1ae0c9204673f2895101c0625c5ea27d1c2b705f8329ec",
+    "byteIdenticalRerun": true
+  },
+  "full": {
+    "node": "v24.24.0",
+    "source": {
+      "client/game.js": "a9cf17f390f9dd0e3338f3eee16ec5eb8d3f7c67eb48675e21325fa1d356b5ff",
+      "client/network.js": "721c891b05513364d7e2bdef50c10cc1119fa163f214cbddebb01acac1f5642a",
+      "client/frontier.js": "2ccea3b51e89802c5ec92fc665b8f31c87da1579687c5ca434e7583b611b46c5"
+    },
+    "generator": "Microsoft PICT /o:2",
+    "matrixRows": 18,
+    "validPairs": 54,
+    "matchCalls": 156,
+    "finalist": {
+      "id": "late/three/normal/current",
+      "reserve": 110,
+      "turretLine": 13,
+      "repair": 0.45,
+      "turrets": 1,
+      "refineries": 3,
+      "econUntil": 75,
+      "infantry": 0,
+      "attackAt": 62,
+      "minAttack": 8,
+      "deals": true,
+      "markets": false,
+      "outpost": true,
+      "adapt": false,
+      "edge": 2,
+      "flank": 0,
+      "focus": false,
+      "harass": true,
+      "conditionalTower": false
+    },
+    "hill": [
+      {
+        "round": 0,
+        "before": {
+          "row": [
+            "late",
+            "three",
+            "normal",
+            "current"
+          ],
+          "score": [
+            2,
+            0,
+            -276.29999999999995
+          ]
+        },
+        "challenger": {
+          "row": [
+            "late",
+            "extended",
+            "normal",
+            "current"
+          ],
+          "score": [
+            2,
+            0,
+            -276.29999999999995
+          ]
+        },
+        "meaningfulGain": false
+      }
+    ],
+    "fresh": {
+      "cases": [
+        {
+          "name": "refinery-raid-west",
+          "seed": 910131,
+          "layout": 0.87,
+          "opponent": {
+            "id": "fresh-refinery-raid-west",
+            "reserve": 110,
+            "turretLine": 13,
+            "repair": 0.45,
+            "turrets": 2,
+            "refineries": 3,
+            "econUntil": 75,
+            "infantry": 0,
+            "attackAt": 27,
+            "minAttack": 5,
+            "deals": false,
+            "markets": false,
+            "outpost": true,
+            "adapt": false,
+            "edge": 2,
+            "flank": -30,
+            "focus": true,
+            "harass": true
+          },
+          "seat": 0
+        },
+        {
+          "name": "refinery-raid-west",
+          "seed": 910131,
+          "layout": 0.87,
+          "opponent": {
+            "id": "fresh-refinery-raid-west",
+            "reserve": 110,
+            "turretLine": 13,
+            "repair": 0.45,
+            "turrets": 2,
+            "refineries": 3,
+            "econUntil": 75,
+            "infantry": 0,
+            "attackAt": 27,
+            "minAttack": 5,
+            "deals": false,
+            "markets": false,
+            "outpost": true,
+            "adapt": false,
+            "edge": 2,
+            "flank": -30,
+            "focus": true,
+            "harass": true
+          },
+          "seat": 1
+        },
+        {
+          "name": "refinery-raid-east",
+          "seed": 910193,
+          "layout": 1.08,
+          "opponent": {
+            "id": "fresh-refinery-raid-east",
+            "reserve": 110,
+            "turretLine": 13,
+            "repair": 0.45,
+            "turrets": 1,
+            "refineries": 3,
+            "econUntil": 75,
+            "infantry": 0,
+            "attackAt": 30,
+            "minAttack": 5,
+            "deals": false,
+            "markets": false,
+            "outpost": true,
+            "adapt": false,
+            "edge": 2,
+            "flank": 28,
+            "focus": true,
+            "harass": true
+          },
+          "seat": 0
+        },
+        {
+          "name": "refinery-raid-east",
+          "seed": 910193,
+          "layout": 1.08,
+          "opponent": {
+            "id": "fresh-refinery-raid-east",
+            "reserve": 110,
+            "turretLine": 13,
+            "repair": 0.45,
+            "turrets": 1,
+            "refineries": 3,
+            "econUntil": 75,
+            "infantry": 0,
+            "attackAt": 30,
+            "minAttack": 5,
+            "deals": false,
+            "markets": false,
+            "outpost": true,
+            "adapt": false,
+            "edge": 2,
+            "flank": 28,
+            "focus": true,
+            "harass": true
+          },
+          "seat": 1
+        },
+        {
+          "name": "early-rush",
+          "seed": 910233,
+          "layout": 0.92,
+          "opponent": {
+            "id": "fresh-early-rush",
+            "reserve": 30,
+            "turretLine": 13,
+            "repair": 0.45,
+            "turrets": 0,
+            "refineries": 1,
+            "econUntil": 75,
+            "infantry": 0,
+            "attackAt": 12,
+            "minAttack": 3.5,
+            "deals": false,
+            "markets": false,
+            "outpost": true,
+            "adapt": false,
+            "edge": 2,
+            "flank": 0,
+            "focus": false,
+            "harass": true
+          },
+          "seat": 0
+        },
+        {
+          "name": "early-rush",
+          "seed": 910233,
+          "layout": 0.92,
+          "opponent": {
+            "id": "fresh-early-rush",
+            "reserve": 30,
+            "turretLine": 13,
+            "repair": 0.45,
+            "turrets": 0,
+            "refineries": 1,
+            "econUntil": 75,
+            "infantry": 0,
+            "attackAt": 12,
+            "minAttack": 3.5,
+            "deals": false,
+            "markets": false,
+            "outpost": true,
+            "adapt": false,
+            "edge": 2,
+            "flank": 0,
+            "focus": false,
+            "harass": true
+          },
+          "seat": 1
+        },
+        {
+          "name": "concentrated-armor",
+          "seed": 910277,
+          "layout": 1.04,
+          "opponent": {
+            "id": "fresh-concentrated-armor",
+            "reserve": 50,
+            "turretLine": 13,
+            "repair": 0.45,
+            "turrets": 0,
+            "refineries": 1,
+            "econUntil": 75,
+            "infantry": 0,
+            "attackAt": 26,
+            "minAttack": 6.5,
+            "deals": false,
+            "markets": false,
+            "outpost": true,
+            "adapt": false,
+            "edge": 2,
+            "flank": 0,
+            "focus": true,
+            "harass": true
+          },
+          "seat": 0
+        },
+        {
+          "name": "concentrated-armor",
+          "seed": 910277,
+          "layout": 1.04,
+          "opponent": {
+            "id": "fresh-concentrated-armor",
+            "reserve": 50,
+            "turretLine": 13,
+            "repair": 0.45,
+            "turrets": 0,
+            "refineries": 1,
+            "econUntil": 75,
+            "infantry": 0,
+            "attackAt": 26,
+            "minAttack": 6.5,
+            "deals": false,
+            "markets": false,
+            "outpost": true,
+            "adapt": false,
+            "edge": 2,
+            "flank": 0,
+            "focus": true,
+            "harass": true
+          },
+          "seat": 1
+        },
+        {
+          "name": "split-pressure",
+          "seed": 910311,
+          "layout": 0.97,
+          "opponent": {
+            "id": "fresh-split-pressure",
+            "reserve": 110,
+            "turretLine": 13,
+            "repair": 0.45,
+            "turrets": 1,
+            "refineries": 3,
+            "econUntil": 75,
+            "infantry": 8,
+            "attackAt": 29,
+            "minAttack": 6,
+            "deals": true,
+            "markets": false,
+            "outpost": true,
+            "adapt": true,
+            "edge": 2,
+            "flank": -20,
+            "focus": true,
+            "harass": true
+          },
+          "seat": 0
+        },
+        {
+          "name": "split-pressure",
+          "seed": 910311,
+          "layout": 0.97,
+          "opponent": {
+            "id": "fresh-split-pressure",
+            "reserve": 110,
+            "turretLine": 13,
+            "repair": 0.45,
+            "turrets": 1,
+            "refineries": 3,
+            "econUntil": 75,
+            "infantry": 8,
+            "attackAt": 29,
+            "minAttack": 6,
+            "deals": true,
+            "markets": false,
+            "outpost": true,
+            "adapt": true,
+            "edge": 2,
+            "flank": -20,
+            "focus": true,
+            "harass": true
+          },
+          "seat": 1
+        }
+      ],
+      "pairedNet": 1,
+      "raidNet": 1,
+      "compared": {
+        "baseline": {
+          "win": 5,
+          "timeout": 3,
+          "loss": 2
+        },
+        "candidate": {
+          "win": 6,
+          "timeout": 3,
+          "loss": 1
+        },
+        "improved": 1,
+        "regressed": 0,
+        "addedFastLosses": 0,
+        "commonWinCount": 5,
+        "commonWinMedianDeltaSeconds": 0,
+        "addedTimeouts": 0,
+        "pairs": [
+          {
+            "name": "refinery-raid-west",
+            "seed": 910131,
+            "seat": 0,
+            "baseline": "win",
+            "candidate": "win",
+            "baselineSeconds": 109.3,
+            "candidateSeconds": 121.6,
+            "delta": 0
+          },
+          {
+            "name": "refinery-raid-west",
+            "seed": 910131,
+            "seat": 1,
+            "baseline": "loss",
+            "candidate": "loss",
+            "baselineSeconds": 149,
+            "candidateSeconds": 149,
+            "delta": 0
+          },
+          {
+            "name": "refinery-raid-east",
+            "seed": 910193,
+            "seat": 0,
+            "baseline": "loss",
+            "candidate": "win",
+            "baselineSeconds": 144.9,
+            "candidateSeconds": 143.7,
+            "delta": 2
+          },
+          {
+            "name": "refinery-raid-east",
+            "seed": 910193,
+            "seat": 1,
+            "baseline": "timeout",
+            "candidate": "timeout",
+            "baselineSeconds": 170,
+            "candidateSeconds": 170,
+            "delta": 0
+          },
+          {
+            "name": "early-rush",
+            "seed": 910233,
+            "seat": 0,
+            "baseline": "win",
+            "candidate": "win",
+            "baselineSeconds": 136.9,
+            "candidateSeconds": 136.9,
+            "delta": 0
+          },
+          {
+            "name": "early-rush",
+            "seed": 910233,
+            "seat": 1,
+            "baseline": "win",
+            "candidate": "win",
+            "baselineSeconds": 134,
+            "candidateSeconds": 134,
+            "delta": 0
+          },
+          {
+            "name": "concentrated-armor",
+            "seed": 910277,
+            "seat": 0,
+            "baseline": "timeout",
+            "candidate": "timeout",
+            "baselineSeconds": 170,
+            "candidateSeconds": 170,
+            "delta": 0
+          },
+          {
+            "name": "concentrated-armor",
+            "seed": 910277,
+            "seat": 1,
+            "baseline": "timeout",
+            "candidate": "timeout",
+            "baselineSeconds": 170,
+            "candidateSeconds": 170,
+            "delta": 0
+          },
+          {
+            "name": "split-pressure",
+            "seed": 910311,
+            "seat": 0,
+            "baseline": "win",
+            "candidate": "win",
+            "baselineSeconds": 108.6,
+            "candidateSeconds": 149.2,
+            "delta": 0
+          },
+          {
+            "name": "split-pressure",
+            "seed": 910311,
+            "seat": 1,
+            "baseline": "win",
+            "candidate": "win",
+            "baselineSeconds": 145.3,
+            "candidateSeconds": 145.3,
+            "delta": 0
+          }
+        ]
+      },
+      "isolated": [
+        {
+          "name": "later-push",
+          "row": [
+            "late",
+            "three",
+            "normal",
+            "current"
+          ],
+          "control": "g3-0",
+          "baseline": {
+            "win": 5,
+            "timeout": 3,
+            "loss": 2
+          },
+          "candidate": {
+            "win": 6,
+            "timeout": 3,
+            "loss": 1
+          },
+          "improved": 1,
+          "regressed": 0,
+          "addedFastLosses": 0,
+          "commonWinCount": 5,
+          "commonWinMedianDeltaSeconds": 0,
+          "addedTimeouts": 0,
+          "pairs": [
+            {
+              "name": "refinery-raid-west",
+              "seed": 910131,
+              "seat": 0,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 109.3,
+              "candidateSeconds": 121.6,
+              "delta": 0
+            },
+            {
+              "name": "refinery-raid-west",
+              "seed": 910131,
+              "seat": 1,
+              "baseline": "loss",
+              "candidate": "loss",
+              "baselineSeconds": 149,
+              "candidateSeconds": 149,
+              "delta": 0
+            },
+            {
+              "name": "refinery-raid-east",
+              "seed": 910193,
+              "seat": 0,
+              "baseline": "loss",
+              "candidate": "win",
+              "baselineSeconds": 144.9,
+              "candidateSeconds": 143.7,
+              "delta": 2
+            },
+            {
+              "name": "refinery-raid-east",
+              "seed": 910193,
+              "seat": 1,
+              "baseline": "timeout",
+              "candidate": "timeout",
+              "baselineSeconds": 170,
+              "candidateSeconds": 170,
+              "delta": 0
+            },
+            {
+              "name": "early-rush",
+              "seed": 910233,
+              "seat": 0,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 136.9,
+              "candidateSeconds": 136.9,
+              "delta": 0
+            },
+            {
+              "name": "early-rush",
+              "seed": 910233,
+              "seat": 1,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 134,
+              "candidateSeconds": 134,
+              "delta": 0
+            },
+            {
+              "name": "concentrated-armor",
+              "seed": 910277,
+              "seat": 0,
+              "baseline": "timeout",
+              "candidate": "timeout",
+              "baselineSeconds": 170,
+              "candidateSeconds": 170,
+              "delta": 0
+            },
+            {
+              "name": "concentrated-armor",
+              "seed": 910277,
+              "seat": 1,
+              "baseline": "timeout",
+              "candidate": "timeout",
+              "baselineSeconds": 170,
+              "candidateSeconds": 170,
+              "delta": 0
+            },
+            {
+              "name": "split-pressure",
+              "seed": 910311,
+              "seat": 0,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 108.6,
+              "candidateSeconds": 149.2,
+              "delta": 0
+            },
+            {
+              "name": "split-pressure",
+              "seed": 910311,
+              "seat": 1,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 145.3,
+              "candidateSeconds": 145.3,
+              "delta": 0
+            }
+          ]
+        },
+        {
+          "name": "extra-economy",
+          "row": [
+            "current",
+            "extended",
+            "normal",
+            "current"
+          ],
+          "control": "g3-0",
+          "baseline": {
+            "win": 5,
+            "timeout": 3,
+            "loss": 2
+          },
+          "candidate": {
+            "win": 5,
+            "timeout": 3,
+            "loss": 2
+          },
+          "improved": 0,
+          "regressed": 0,
+          "addedFastLosses": 0,
+          "commonWinCount": 5,
+          "commonWinMedianDeltaSeconds": 0,
+          "addedTimeouts": 0,
+          "pairs": [
+            {
+              "name": "refinery-raid-west",
+              "seed": 910131,
+              "seat": 0,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 109.3,
+              "candidateSeconds": 109.3,
+              "delta": 0
+            },
+            {
+              "name": "refinery-raid-west",
+              "seed": 910131,
+              "seat": 1,
+              "baseline": "loss",
+              "candidate": "loss",
+              "baselineSeconds": 149,
+              "candidateSeconds": 149,
+              "delta": 0
+            },
+            {
+              "name": "refinery-raid-east",
+              "seed": 910193,
+              "seat": 0,
+              "baseline": "loss",
+              "candidate": "loss",
+              "baselineSeconds": 144.9,
+              "candidateSeconds": 144.9,
+              "delta": 0
+            },
+            {
+              "name": "refinery-raid-east",
+              "seed": 910193,
+              "seat": 1,
+              "baseline": "timeout",
+              "candidate": "timeout",
+              "baselineSeconds": 170,
+              "candidateSeconds": 170,
+              "delta": 0
+            },
+            {
+              "name": "early-rush",
+              "seed": 910233,
+              "seat": 0,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 136.9,
+              "candidateSeconds": 136.9,
+              "delta": 0
+            },
+            {
+              "name": "early-rush",
+              "seed": 910233,
+              "seat": 1,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 134,
+              "candidateSeconds": 134,
+              "delta": 0
+            },
+            {
+              "name": "concentrated-armor",
+              "seed": 910277,
+              "seat": 0,
+              "baseline": "timeout",
+              "candidate": "timeout",
+              "baselineSeconds": 170,
+              "candidateSeconds": 170,
+              "delta": 0
+            },
+            {
+              "name": "concentrated-armor",
+              "seed": 910277,
+              "seat": 1,
+              "baseline": "timeout",
+              "candidate": "timeout",
+              "baselineSeconds": 170,
+              "candidateSeconds": 170,
+              "delta": 0
+            },
+            {
+              "name": "split-pressure",
+              "seed": 910311,
+              "seat": 0,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 108.6,
+              "candidateSeconds": 108.6,
+              "delta": 0
+            },
+            {
+              "name": "split-pressure",
+              "seed": 910311,
+              "seat": 1,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 145.3,
+              "candidateSeconds": 145.3,
+              "delta": 0
+            }
+          ]
+        },
+        {
+          "name": "paid-repair",
+          "row": [
+            "current",
+            "three",
+            "sooner",
+            "current"
+          ],
+          "control": "g3-0",
+          "baseline": {
+            "win": 5,
+            "timeout": 3,
+            "loss": 2
+          },
+          "candidate": {
+            "win": 7,
+            "timeout": 1,
+            "loss": 2
+          },
+          "improved": 2,
+          "regressed": 0,
+          "addedFastLosses": 0,
+          "commonWinCount": 5,
+          "commonWinMedianDeltaSeconds": 0,
+          "addedTimeouts": 0,
+          "pairs": [
+            {
+              "name": "refinery-raid-west",
+              "seed": 910131,
+              "seat": 0,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 109.3,
+              "candidateSeconds": 109.3,
+              "delta": 0
+            },
+            {
+              "name": "refinery-raid-west",
+              "seed": 910131,
+              "seat": 1,
+              "baseline": "loss",
+              "candidate": "loss",
+              "baselineSeconds": 149,
+              "candidateSeconds": 160.5,
+              "delta": 0
+            },
+            {
+              "name": "refinery-raid-east",
+              "seed": 910193,
+              "seat": 0,
+              "baseline": "loss",
+              "candidate": "loss",
+              "baselineSeconds": 144.9,
+              "candidateSeconds": 151.4,
+              "delta": 0
+            },
+            {
+              "name": "refinery-raid-east",
+              "seed": 910193,
+              "seat": 1,
+              "baseline": "timeout",
+              "candidate": "timeout",
+              "baselineSeconds": 170,
+              "candidateSeconds": 170,
+              "delta": 0
+            },
+            {
+              "name": "early-rush",
+              "seed": 910233,
+              "seat": 0,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 136.9,
+              "candidateSeconds": 136.9,
+              "delta": 0
+            },
+            {
+              "name": "early-rush",
+              "seed": 910233,
+              "seat": 1,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 134,
+              "candidateSeconds": 146.8,
+              "delta": 0
+            },
+            {
+              "name": "concentrated-armor",
+              "seed": 910277,
+              "seat": 0,
+              "baseline": "timeout",
+              "candidate": "win",
+              "baselineSeconds": 170,
+              "candidateSeconds": 156.5,
+              "delta": 1
+            },
+            {
+              "name": "concentrated-armor",
+              "seed": 910277,
+              "seat": 1,
+              "baseline": "timeout",
+              "candidate": "win",
+              "baselineSeconds": 170,
+              "candidateSeconds": 168.1,
+              "delta": 1
+            },
+            {
+              "name": "split-pressure",
+              "seed": 910311,
+              "seat": 0,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 108.6,
+              "candidateSeconds": 108.6,
+              "delta": 0
+            },
+            {
+              "name": "split-pressure",
+              "seed": 910311,
+              "seat": 1,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 145.3,
+              "candidateSeconds": 145.3,
+              "delta": 0
+            }
+          ]
+        },
+        {
+          "name": "conditional-tower",
+          "row": [
+            "current",
+            "three",
+            "normal",
+            "conditional"
+          ],
+          "control": "current/three/normal/fixed",
+          "baseline": {
+            "win": 6,
+            "timeout": 2,
+            "loss": 2
+          },
+          "candidate": {
+            "win": 6,
+            "timeout": 3,
+            "loss": 1
+          },
+          "improved": 1,
+          "regressed": 0,
+          "addedFastLosses": 0,
+          "commonWinCount": 6,
+          "commonWinMedianDeltaSeconds": -0.95,
+          "addedTimeouts": 1,
+          "pairs": [
+            {
+              "name": "refinery-raid-west",
+              "seed": 910131,
+              "seat": 0,
+              "baseline": "timeout",
+              "candidate": "timeout",
+              "baselineSeconds": 170,
+              "candidateSeconds": 170,
+              "delta": 0
+            },
+            {
+              "name": "refinery-raid-west",
+              "seed": 910131,
+              "seat": 1,
+              "baseline": "loss",
+              "candidate": "loss",
+              "baselineSeconds": 158.7,
+              "candidateSeconds": 156.7,
+              "delta": 0
+            },
+            {
+              "name": "refinery-raid-east",
+              "seed": 910193,
+              "seat": 0,
+              "baseline": "loss",
+              "candidate": "timeout",
+              "baselineSeconds": 157.2,
+              "candidateSeconds": 170,
+              "delta": 1
+            },
+            {
+              "name": "refinery-raid-east",
+              "seed": 910193,
+              "seat": 1,
+              "baseline": "timeout",
+              "candidate": "timeout",
+              "baselineSeconds": 170,
+              "candidateSeconds": 170,
+              "delta": 0
+            },
+            {
+              "name": "early-rush",
+              "seed": 910233,
+              "seat": 0,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 162.7,
+              "candidateSeconds": 135.2,
+              "delta": 0
+            },
+            {
+              "name": "early-rush",
+              "seed": 910233,
+              "seat": 1,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 134,
+              "candidateSeconds": 134,
+              "delta": 0
+            },
+            {
+              "name": "concentrated-armor",
+              "seed": 910277,
+              "seat": 0,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 131.4,
+              "candidateSeconds": 140.4,
+              "delta": 0
+            },
+            {
+              "name": "concentrated-armor",
+              "seed": 910277,
+              "seat": 1,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 169.1,
+              "candidateSeconds": 164,
+              "delta": 0
+            },
+            {
+              "name": "split-pressure",
+              "seed": 910311,
+              "seat": 0,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 109.5,
+              "candidateSeconds": 107.6,
+              "delta": 0
+            },
+            {
+              "name": "split-pressure",
+              "seed": 910311,
+              "seat": 1,
+              "baseline": "win",
+              "candidate": "win",
+              "baselineSeconds": 145.3,
+              "candidateSeconds": 145.3,
+              "delta": 0
+            }
+          ]
+        }
+      ]
+    },
+    "checks": {
+      "pairedNet": false,
+      "regressions": true,
+      "fastLosses": true,
+      "timeouts": true,
+      "refineryRaids": true,
+      "legalAndResourceInvariants": true,
+      "originalRaidFixturesRecovered": false,
+      "finalistBrowserPlaytestVerified": false,
+      "fullRun": true
+    },
+    "decision": "hold",
+    "acceptedPurchases": 5403,
+    "completedPurchases": 5192,
+    "acceptedRepairs": 585,
+    "sha256": "97266b00a6a258d663e23b72026c2f18924c115243974a79ec4aecc87237264a"
+  }
+}
