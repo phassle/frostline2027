@@ -1,7 +1,8 @@
 import fs from 'node:fs'
 let files=Object.fromEntries(fs.readdirSync('client').filter(f=>!f.endsWith('.webp')).map(f=>['/'+f,fs.readFileSync('client/'+f,'utf8')]))
 const poster=fs.readFileSync('client/opening-poster.webp').toString('base64')
-fs.writeFileSync('worker/index.js',fs.readFileSync('worker/relay.mjs','utf8').replace('export async','async')+'\nconst files='+JSON.stringify(files)+`
+const coachApi=fs.readFileSync('worker/coach.mjs','utf8').replace('export async','async')
+fs.writeFileSync('worker/index.js',fs.readFileSync('worker/relay.mjs','utf8').replace('export async','async')+'\n'+coachApi+'\nconst files='+JSON.stringify(files)+`
 export default {async fetch(req,env){
 const url=new URL(req.url)
 let path=url.pathname
@@ -35,8 +36,10 @@ if((previous||alias) && (path==='/'||path==='/index.html') && url.searchParams.g
   return new Response(files['/index.html'].replace('</title>','</title>'+check),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}})
 }
 if(path==='/sync')return relay(req,env.DB)
+if(path==='/coach-tip')return coachEndpoint(req,env)
 if(path==='/opening-poster.webp')return new Response(Uint8Array.from(atob('${poster}'),c=>c.charCodeAt(0)),{headers:{'Content-Type':'image/webp','Cache-Control':'no-cache'}})
 if(path==='/')path='/index.html'
+if(path==='/coach-available')return new Response(env?.COACH_JEV_ENABLED==='1'&&env?.TYPESAFE_API_KEY&&env?.DB?'1':'0',{headers:{'cache-control':'no-store'}})
 if(!Object.hasOwn(files,path))return new Response('Not found',{status:404})
 return new Response(files[path],{headers:{'Content-Type':path.endsWith('.html')?'text/html; charset=utf-8':path.endsWith('.js')?'application/javascript; charset=utf-8':path.endsWith('.css')?'text/css; charset=utf-8':'text/plain','Cache-Control':'no-cache'}})
 }}`)

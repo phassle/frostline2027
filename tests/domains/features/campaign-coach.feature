@@ -17,3 +17,11 @@ Feature: Optional solo campaign coaching
     Then I see a recommended next step
     Given a classic match
     Then the new coach is unavailable
+
+  Scenario: Optional Jev advice does not interrupt the match
+    Given the local coach has advice and more than one suitable move is available
+    When I press Ask Jev and the service is offline or takes longer than its deadline
+    Then the original tip stays visible
+    And I can select my units without waiting
+    When I press Ask Jev in a new match and receive a relevant allowed answer in time
+    Then the suggestion changes without issuing an order
