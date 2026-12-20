@@ -1,24 +1,30 @@
 const briefing=[
- ['Destination','Cold Pass','Protect your HQ. Win by scaling <b>two software companies</b> and integrating <b>one add-on</b>, or destroy the red HQ in the north.<br><br>Transaction scouts for software companies and add-ons. Your squad secures them. The first enemy wave moves out after 35 seconds.'],
- ['Clear the fog','Take command','Tap a tank to select it. Tap terrain to move or an enemy to attack. Drag the map to pan. Zoom in to drive your unit in <b>FPV</b>.<br><br>Use <b>Scan</b> to reveal a lead. Tap the gold map label to send your squad. Hold the ring while Chair sets the strategy and Growth puts it to work.'],
- ['Next frontier','Watch the sky','Keep a reserve at home. Use <b>Base</b> to build turrets and generators. Refineries fund reinforcements.<br><br>At <b>01:00</b>, watch for a red and white rocket. A striped courier brings three crates. Tap one to race for it. The enemy wants that loot too. The skunk returns every two minutes.']
+ ['Mission','Cold Pass','<p>Protect your headquarters. Destroy the rival HQ to win.</p><ul><li>Hold companies and add-ons for income.</li><li>Both sides pay for reinforcements.</li></ul>'],
+ ['Controls','Take command','<ul><li><b>Select</b> a unit, then tap terrain to move or a target to attack.</li><li><b>Drag</b> to pan. Zoom in to drive your unit in first person.</li><li><b>Scan</b> for sites. Leave a guard or a paid outpost to keep income.</li></ul>'],
+ ['Supplies','Watch the sky','<ul><li><b>Base:</b> build generators, turrets and refineries.</li><li><b>01:00:</b> the rocket drops three crates. Tap one to race for it.</li><li>The courier returns every two minutes.</li></ul>']
 ]
 let pageNo=0,leadHit=null,previousIntel=''
-function showBrief(){
+function showBrief(focusHeading=false){
  let [tag,title,body]=briefing[pageNo]
- if(campaignRace()){
-  if(pageNo===0)body='Protect your HQ. Win by completing and holding all three sites, or destroy the rival HQ.<br><br>The rival races for the same deals and pays for reinforcements. There are no scripted enemy waves in this campaign.'
-  if(pageNo===0&&rivalPortfolio.leanStart)body='Protect your HQ. Destroy the rival HQ to win. Companies and add-ons strengthen your economy but do not end the match.<br><br>Both sides pay for reinforcements. There are no scripted enemy waves.'
-  if(pageNo===1)body+=' DockIQ needs two combat units. After a deal completes, leave one guard or build a paid outpost to keep the income.'
+ if(!campaignRace()){
+  if(pageNo===0)body='<p>Protect your HQ. Scale two companies and integrate an add-on, or destroy the rival HQ to win.</p><p>The first enemy wave moves out after 35 seconds.</p>'
+  if(pageNo===1)body=body.replace('Leave a guard or a paid outpost to keep income.','Hold a ring to complete a deal.')
+ }else if(!rivalPortfolio.leanStart&&pageNo===0){
+  body='<p>Protect your HQ. Complete and hold all three sites, or destroy the rival HQ to win.</p><p>Both sides pay for reinforcements.</p>'
  }
  $('chapter').textContent='0'+(pageNo+1)+' / 03   —   '+tag.toUpperCase()
+ $('brief-progress').value=pageNo+1
  $('topic').textContent=title;$('lesson').innerHTML=body
- $('go').textContent=pageNo===2?'Enter battle':'Next  →'
+ $('brief-back').hidden=pageNo===0
+ $('go').textContent=pageNo===2?'Enter battle':'Next'
  $('skip').hidden=pageNo===2
+ if(focusHeading)$('topic').focus()
 }
 if(!showcase){
- showBrief();$('brief').showModal()
- $('go').onclick=()=>{if(++pageNo<3)showBrief();else $('brief').close()}
+ showBrief()
+ if($('opening').hidden)$('brief').showModal()
+ $('go').onclick=()=>{if(pageNo<2){pageNo++;showBrief(true)}else $('brief').close()}
+ $('brief-back').onclick=()=>{if(pageNo>0){pageNo--;showBrief(true)}}
  $('skip').onclick=()=>$('brief').close()
 }
 $('fold').onclick=()=>{$('intel').hidden=!$('intel').hidden;$('fold').textContent=$('intel').hidden?'+':'−'}

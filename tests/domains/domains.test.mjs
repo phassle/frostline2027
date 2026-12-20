@@ -113,6 +113,7 @@ async function go(page, url) {
 }
 async function at(page, url, delivery = false) {
   await page.waitForFunction(value => location.href === value, {}, url);
+  if (!delivery && await page.$eval('#opening', el => !el.hidden)) await page.locator('#opening section:not([hidden]) :is(#opening-skip,#opening-play)').click();
   await page.waitForSelector(delivery ? '#reel' : '#brief[open]', { visible: true });
   assert.equal(await page.title(), 'Frostline 2027');
   assert.equal(await page.evaluate(() => Boolean(document.querySelector('#reel'))), delivery);
