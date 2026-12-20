@@ -89,6 +89,20 @@ async function session(journey, viewport, run, setupBriefing, setupOpening) {
       };
     });
     await page.setViewport(viewport);
+    if (setupOpening) await page.evaluateOnNewDocument(() => {
+      // Retain the poster on slow software-rendered CI until the test has inspected it.
+      // All other timers remain real; release exactly the production transition callback.
+      if(window.top!==window)return;
+      const arm=window.setTimeout.bind(window);
+      let advancePoster;
+      window.finishPosterForTest=()=>advancePoster?.();
+      window.setTimeout=(callback,delay,...args)=>{
+        if(delay!==2850)return arm(callback,delay,...args);
+        const timer=arm(callback,45000,...args);
+        advancePoster=()=>{clearTimeout(timer);arm(callback,0,...args)};
+        return timer;
+      };
+    });
     page.on('pageerror', error => errors.push(error.message));
     page.on('request', request => {
       const url = new URL(request.url());
@@ -271,6 +285,7 @@ for (const [width, height] of [[390,844],[1280,800]]) {
           await step('sound button unlocks the original fanfare');
         }
         if(capturePass)await page.screenshot({path:join(evidence,'poster-'+width+'.png')});
+        await page.evaluate(()=>window.finishPosterForTest());
         await page.waitForSelector('#opening-delivery iframe',{visible:true});
         assert.equal(await page.$eval('#opening-delivery iframe',el=>el.getAttribute('src')),'/?delivery=1&embed=1');
         const reel = await (await page.$('#opening-delivery iframe')).contentFrame();
