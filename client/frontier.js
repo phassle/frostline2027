@@ -8,6 +8,7 @@ function showBrief(){
  let [tag,title,body]=briefing[pageNo]
  if(campaignRace()){
   if(pageNo===0)body='Protect your HQ. Win by completing and holding all three sites, or destroy the rival HQ.<br><br>The rival races for the same deals and pays for reinforcements. There are no scripted enemy waves in this campaign.'
+  if(pageNo===0&&rivalPortfolio.leanStart)body='Protect your HQ. Destroy the rival HQ to win. Companies and add-ons strengthen your economy but do not end the match.<br><br>Both sides pay for reinforcements. There are no scripted enemy waves.'
   if(pageNo===1)body+=' DockIQ needs two combat units. After a deal completes, leave one guard or build a paid outpost to keep the income.'
  }
  $('chapter').textContent='0'+(pageNo+1)+' / 03   —   '+tag.toUpperCase()
@@ -73,7 +74,7 @@ function paintFrontier(){
   .map(b=>'<button data-outpost="'+b.i+'"'+(cash<cost[9]?' disabled':'')+'>Outpost at '+b.name+' ◆ '+cost[9]+'</button>').join(''):''
  const rivalStatus=rival?'<br><small style="color:#ffac98">'+rival+'</small>':''
  if(!a){
-  const html='<b>Portfolio funded</b><br>Secure all three completed rings at the same time to win.'+holdStatus+outposts+rivalStatus
+  const html='<b>Portfolio funded</b><br>'+(rivalPortfolio?.leanStart?'Hold completed rings to keep the income. Destroy the rival HQ to win.':'Secure all three completed rings at the same time to win.')+holdStatus+outposts+rivalStatus
   if(previousIntel!==html){$('intel').innerHTML=html;previousIntel=html;$('route').textContent='PORTFOLIO • '+held.length+' OF 3 HELD'}
   return
  }

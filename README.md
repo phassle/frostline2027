@@ -10,7 +10,7 @@ A browser-based winter strategy game. Command a squad from above or zoom into a 
 
 ## Play
 
-- **Solo** — Destroy the enemy HQ or scale two companies and integrate an add-on while defending your base.
+- **Solo** — Destroy the rival HQ. Companies and add-ons strengthen your economy but do not end a new match.
 - **Co-op** — Share a base, army and production budget against the AI.
 - **Free for all** — Each commander gets an independent base, army, power grid and budget. The first rival starts the game. Late arrivals get 25 seconds of building protection. The last HQ standing wins.
 
@@ -70,3 +70,9 @@ The Three.js license applies to the bundled library. The game and poster are sep
 ## Original history
 
 The repository includes all nine original commits in `frostline-history.bundle`. To inspect them in a separate checkout, run `git clone -b main ./frostline-history.bundle frostline-original`.
+
+## How we tested and trained the rival
+
+Open the [interactive HTML test report](RIVAL-TESTING.html) (download and open it locally if your GitHub view shows HTML source). It explains the PICT coverage matrix, Bombadil checks, paired Jev trial, self-play leagues and locked final evaluation.
+
+We evolved **game-engine strategies**, not a neural model. Candidate policies changed how the rival invested, repaired and advanced; past champions and mutated opponents challenged them. The final candidate was selected before the locked test: eight unseen scripted opponent families, 16 variants each and four centered ring layouts, played twice with identical starting conditions. The candidate won **319/512** cases; the original engine won **2/512**. A wide-flank opponent still beat or held it in every case. The results are simulation evidence, not a human win-rate estimate. No Jev calls were used in this run.
