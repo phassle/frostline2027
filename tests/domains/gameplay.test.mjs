@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { appendFile, mkdir } from 'node:fs/promises';
+import { appendFile, mkdir, mkdtemp, rename, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,16 +8,21 @@ import chromium from '@sparticuz/chromium';
 import puppeteer from 'puppeteer-core';
 
 const artifact = new URL('../../dist/server/index.js', import.meta.url);
-const evidence = process.env.FROSTLINE_BROWSER_ARTIFACTS ||
+const evidenceRoot = process.env.FROSTLINE_BROWSER_ARTIFACTS ||
   fileURLToPath(new URL('../../artifacts/frostline-browser/', import.meta.url));
 const capturePass = process.env.FROSTLINE_BROWSER_SCREENSHOTS === '1';
 
-let browser, server, origin;
+let browser, server, origin, evidence;
 const trace = (journey, action, result = {}) => appendFile(join(evidence, 'actions.ndjson'),
   JSON.stringify({ journey, action, ...result }) + '\n');
 
 before(async () => {
-  await mkdir(evidence, { recursive: true });
+  await mkdir(evidenceRoot, { recursive: true });
+  evidence = await mkdtemp(join(evidenceRoot, 'run-'));
+  // Publish the current run before testing, so a failed run cannot use older evidence.
+  const marker = join(evidence, 'latest-run.tmp');
+  await writeFile(marker, basename(evidence) + '\n');
+  await rename(marker, join(evidenceRoot, 'latest-run'));
   await trace('suite', 'start', { surface: 'assembled Worker on loopback; no deployment' });
   try {
     const { default: worker } = await import(artifact.href);
@@ -60,7 +65,7 @@ after(async () => {
   try { await browser?.close(); }
   finally {
     if (server?.listening) await new Promise(ok => server.close(ok));
-    await trace('suite', 'cleanup');
+    if (evidence) await trace('suite', 'cleanup');
   }
 });
 
@@ -250,6 +255,7 @@ test('mobile solo can raise difficulty in an existing match without resetting it
       await step('select Advanced from Pause');
       await page.select('#pause-rival-difficulty', 'advanced');
       assert.deepEqual(await page.evaluate(readState), { ...before, level: 'advanced', interval: 1 });
+      if (capturePass) await page.screenshot({path:join(evidence,'mobile-difficulty.png')});
       await page.click('#resume');
       await page.waitForSelector('#modal[open]', { hidden: true });
       await page.waitForFunction(previous => elapsed > previous, {}, before.elapsed);
