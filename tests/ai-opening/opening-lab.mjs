@@ -4,16 +4,18 @@ import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {loadEngine,verifyRules,match} from './engine.mjs';
+import {verifyRecordedPict,recordedMatrixSha,pairedResultChecks,promotionDecision,legalAndResourceInvariants} from './gate.mjs';
 
 const here=path.dirname(fileURLToPath(import.meta.url));
 const root=path.resolve(process.env.FROSTLINE_SOURCE||path.join(here,'..','..'));
 const modelPath=path.join(here,'opening-model.pict');
 const opts=new Set(process.argv.slice(2));
-for(const a of opts) assert(['--smoke','--require-pict'].includes(a),'Unknown argument: '+a);
+for(const a of opts) assert(['--smoke','--require-pict','--recorded-pict','--check-promotion'].includes(a),'Unknown argument: '+a);
 const smoke=opts.has('--smoke'), cap=170, maxCalls=smoke?130:520;
 const {hashes,create}=loadEngine(root);
 const start=verifyRules(create);
-const model=fs.readFileSync(modelPath,'utf8').trim().split(/\r?\n/).map(line=>line.split(': ').map((s,i)=>i===0?s:s.split(', ')));
+const modelText=fs.readFileSync(modelPath,'utf8');
+const model=modelText.trim().split(/\r?\n/).map(line=>line.split(': ').map((s,i)=>i===0?s:s.split(', ')));
 const axes=model.map(([,v])=>v);
 const product=axes.reduce((all,axis)=>all.flatMap(row=>axis.map(v=>[...row,v])),[[]]);
 const pairs=row=>row.flatMap((v,i)=>row.slice(i+1).map((w,j)=>JSON.stringify([i,v,i+j+1,w])));
@@ -29,9 +31,17 @@ const ablations=[
  ['conditional-tower',['current','three','normal','conditional']],
 ];
 const mandatory=[reference,...ablations.map(([,r])=>r),towerControl];
-const pict=spawnSync(process.env.PICT_BIN||'pict',[modelPath,'/o:2'],{encoding:'utf8'});
+const recorded=opts.has('--recorded-pict');
+assert(!(recorded&&opts.has('--require-pict')),'Select either recorded replay or a live Microsoft PICT run');
+const pict=recorded?null:spawnSync(process.env.PICT_BIN||'pict',[modelPath,'/o:2'],{encoding:'utf8'});
 let baseRows, generator;
-if(pict.error?.code==='ENOENT'&&!opts.has('--require-pict')){
+if(recorded){
+ const tsv=fs.readFileSync(path.join(here,'evidence','microsoft-pict-matrix.tsv'),'utf8');
+ verifyRecordedPict(tsv,modelText);
+ const [header,...lines]=tsv.trim().split(/\r?\n/).map(line=>line.split('\t'));
+ assert.deepEqual(header,model.map(([name])=>name));
+ baseRows=lines;generator='Recorded Microsoft PICT /o:2 (hash-verified replay, not rerun)';
+}else if(pict.error?.code==='ENOENT'&&!opts.has('--require-pict')){
  generator='local-greedy-pair-cover (not Microsoft PICT)';
  const missing=new Set(allPairs);baseRows=[];
  while(missing.size){
@@ -75,10 +85,18 @@ const fresh=[
  ['concentrated-armor',910277,1.04,{attackAt:26,minAttack:6.5,turrets:0,deals:false,refineries:1,focus:true,reserve:50}],
  ['split-pressure',910311,.97,{attackAt:29,minAttack:6,infantry:8,adapt:true,flank:-20,focus:true,harass:true}],
 ].map(([name,seed,layout,change])=>({name,seed,layout,opponent:opp('fresh-'+name,change)}));
-assert.equal(new Set([...tune,...fresh].map(c=>c.seed)).size,tune.length+fresh.length);
+// Concrete losses independently observed in the later 8c40040 raid-screen artifact,
+ // not the unidentified historical pair from issue #17 and not part of tuning.
+const knownRaid=[
+ {name:'known-raid-west',seed:23810074,layout:.85,lossSeat:1,opponent:opp('hold-raid-west',{deals:false,turrets:2,focus:true,harass:true,flank:-31,attackAt:28,minAttack:5})},
+ {name:'known-raid-east',seed:23819942,layout:1.06,lossSeat:0,opponent:opp('hold-raid-east',{deals:false,turrets:2,focus:true,harass:true,flank:30,attackAt:34,minAttack:6})},
+];
+const independent=[...tune,...fresh,...knownRaid];
+assert.equal(new Set(independent.map(c=>c.seed)).size,independent.length);
+assert.equal(new Set(independent.map(c=>c.opponent.id)).size,independent.length);
 assert.equal(new Set([...tune,...fresh].map(c=>c.opponent.id)).size,tune.length+fresh.length);
 const seats=cases=>cases.flatMap(c=>[0,1].map(seat=>({...c,seat})));
-const tuneCases=seats(tune), freshCases=seats(fresh);
+const tuneCases=seats(tune), freshCases=seats(fresh), knownRaidCases=seats(knownRaid);
 const promotion={minFreshPairedNet:2,maxFreshRegressions:0,maxAddedFastLosses:0,maxAddedTimeouts:0,fastLossSeconds:75,minRaidPairedNet:1,requiresRealCampaignBrowserPlaytest:true};
 const points={win:2,timeout:1,loss:0};
 let calls=0;
@@ -142,20 +160,25 @@ const finalist=key(best.row)===key(reference)?base:config(best.row);
 const baseFresh=evalCases(base,freshCases), freshResult=compared(baseFresh,evalCases(finalist,freshCases));
 const pairedNet=freshResult.improved-freshResult.regressed;
 const raidNet=freshResult.pairs.filter(p=>p.name.startsWith('refinery-raid')).reduce((n,p)=>n+Math.sign(p.delta),0);
-const checks={
- pairedNet:pairedNet>=promotion.minFreshPairedNet,regressions:freshResult.regressed<=promotion.maxFreshRegressions,
- fastLosses:freshResult.addedFastLosses<=promotion.maxAddedFastLosses,timeouts:freshResult.addedTimeouts<=promotion.maxAddedTimeouts,
- refineryRaids:raidNet>=promotion.minRaidPairedNet,legalAndResourceInvariants:true,
- originalRaidFixturesRecovered:false,finalistBrowserPlaytestVerified:false,fullRun:!smoke,
-};
+const knownRaidResult=compared(evalCases(base,knownRaidCases),evalCases(finalist,knownRaidCases));
 const isolated=ablations.map(([name,row])=>{
  const control=name==='conditional-tower'?config(towerControl):base;
  return {name,row,control:control.id,...compared(control===base?baseFresh:evalCases(control,freshCases),evalCases(config(row),freshCases))};
 });
+const checks={
+ ...pairedResultChecks({pairedNet,raidNet,regressions:freshResult.regressed,addedFastLosses:freshResult.addedFastLosses,addedTimeouts:freshResult.addedTimeouts},promotion),
+ microsoftPictVerified:recorded||generator==='Microsoft PICT /o:2',
+ knownRaidReferenceLosses:knownRaid.every(c=>knownRaidResult.pairs.some(p=>p.name===c.name&&p.seat===c.lossSeat&&p.baseline==='loss')),
+ knownRaidNoRegression:knownRaidResult.regressed===0&&knownRaidResult.addedFastLosses===0&&knownRaidResult.addedTimeouts===0,
+ legalAndResourceInvariants:legalAndResourceInvariants([...cache.values()]),
+ originalRaidFixturesRecovered:false,finalistBrowserPlaytestVerified:false,fullRun:!smoke,
+};
 const report={
- source:hashes,node:process.version,mode:smoke?'smoke':'full',generator,coverage:{rows:matrix.length,validParameterPairs:allPairs.size,fullCombinations:product.length,matrix,mandatory},
+ source:hashes,node:process.version,...(recorded?{recordedMatrixSha256:recordedMatrixSha}:{}),mode:smoke?'smoke':'full',generator,coverage:{rows:matrix.length,validParameterPairs:allPairs.size,fullCombinations:product.length,matrix,mandatory},
  start, cap, matchCalls:calls,maxCalls,promotion,training:{cases:tuneCases,baseline:score(baseTune),screened,hill,finalist},
  fresh:{cases:freshCases,pairedNet,raidNet,compared:freshResult,isolated},
- checks,decision:Object.values(checks).every(Boolean)?'ready for human release review':'hold',rows:[...cache.values()],
+ knownRaid:{cases:knownRaidCases,compared:knownRaidResult}, checks,...promotionDecision(checks),rows:[...cache.values()],
 };
 process.stdout.write(JSON.stringify(report,null,2)+'\n');
+
+if(opts.has('--check-promotion')&&report.decision==='hold')process.exitCode=2;

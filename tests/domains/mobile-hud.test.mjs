@@ -14,14 +14,31 @@ test('map-first portrait controls work at in-app viewport sizes', {timeout:14000
     res.writeHead(r.status,Object.fromEntries(r.headers));res.end(Buffer.from(await r.arrayBuffer()));
   });
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
-  t.after(()=>new Promise(r=>server.close(r)));
+  let browser;
+  t.after(async()=>{
+    // Chromium can keep HTTP connections open. Release it before closing the
+    // loopback server and close any remaining connections during cleanup.
+    try { await browser?.close(); }
+    finally {
+      await new Promise((resolve,reject)=>{
+        server.close(err=>err?reject(err):resolve());
+        server.closeAllConnections();
+      });
+    }
+  });
   const base='http://127.0.0.1:'+server.address().port;
   const args=['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader',
     '--disable-background-networking','--proxy-server='+base,'--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'];
-  const b=await puppeteer.launch({executablePath:await chromium.executablePath(),headless:'shell',args,pipe:true});
-  t.after(()=>b.close());
+  browser=await puppeteer.launch({executablePath:await chromium.executablePath(),headless:'shell',args,pipe:true});
   const errors=[];
-  const p=await b.newPage();p.on('pageerror',e=>errors.push(e.message));
+  const openPage=async()=>{
+    const page=await browser.newPage();
+    page.on('pageerror',e=>errors.push(e.message));
+    return page;
+  };
+  let p=await openPage();
+  const started=performance.now();
+  const mark=phase=>t.diagnostic(phase+' at '+Math.round(performance.now()-started)+'ms');
   // Evidence uses the same legal new-campaign opening on both builds.
   const enter=async (width,height)=>{
     await p.setViewport({width,height,isMobile:width<950,hasTouch:width<950,deviceScaleFactor:1});
@@ -50,16 +67,19 @@ test('map-first portrait controls work at in-app viewport sizes', {timeout:14000
     if(process.env.MOBILE_HUD_BEFORE)await p.screenshot({path:process.env.MOBILE_HUD_BEFORE});
     showBaseline=false;
   }
-  for(const [w,h] of [[320,568],[390,505],[430,820],[844,390]]){
+  for(const [w,h] of [[320,568],[430,820],[844,390],[390,505]]){
     await enter(w,h);
-    await p.waitForSelector('#touch-build',{visible:true});await p.waitForSelector('#build',{hidden:true});
-    await p.waitForSelector('#intel',{hidden:true});await p.waitForSelector('#map',{hidden:true});
+    await Promise.all([
+      p.waitForSelector('#touch-build',{visible:true}),p.waitForSelector('#build',{hidden:true}),
+      p.waitForSelector('#intel',{hidden:true}),p.waitForSelector('#map',{hidden:true}),
+    ]);
     const metric=await measure();
     assert(metric.coverage<0.33,JSON.stringify({w,h,...metric}));
     assert(metric.attackInViewport);
     t.diagnostic(JSON.stringify({w,h,...metric}));
   }
-  await enter(390,505);
+  // Use the already verified 390×505 campaign for the interaction checks.
+  mark('Fresh campaign layout checks complete');
   if(process.env.MOBILE_HUD_SCREENSHOT)await p.screenshot({path:process.env.MOBILE_HUD_SCREENSHOT});
   await p.click('#touch-goals');await p.waitForSelector('#intel',{visible:true});
   await p.click('#touch-build');await p.waitForSelector('#intel',{hidden:true});
@@ -71,12 +91,14 @@ test('map-first portrait controls work at in-app viewport sizes', {timeout:14000
   await p.waitForSelector('#build',{hidden:true});
   await p.waitForFunction(()=>document.body.dataset.touchAction==='yes' && getComputedStyle(document.querySelector('#tips')).display!=='none');
   await p.click('#all');
+  mark('Goals and Build placement checks complete');
   await p.click('#touch-map');await p.waitForSelector('#map',{visible:true});
   await p.click('#map');await p.waitForSelector('#map',{hidden:true});
   await p.click('#touch-coach');await p.waitForSelector('#coach-why',{visible:true});
   await p.click('#touch-menu');await p.waitForSelector('#net',{visible:true});
   await p.click('#net');await p.waitForSelector('#lobby[open]');
   await p.click('#closeLobby');await p.waitForSelector('#net',{hidden:true});
+  mark('Minimap, coach and Multiplayer checks complete');
   await p.click('#fp');await p.waitForSelector('body.fighting');
   // Give the HUD's mode observer more than two cycles; opening More in FPV
   // must not be dismissed automatically by an observer for the old transition.
@@ -86,8 +108,14 @@ test('map-first portrait controls work at in-app viewport sizes', {timeout:14000
   assert.equal(await p.$eval('#touch-menu',el=>el.getAttribute('aria-expanded')),'true');
   await p.waitForSelector('#music',{visible:true});
   await p.click('#fp');await p.waitForSelector('#touch-build',{visible:true});
+  mark('FPV More and Overview restoration checks complete');
+  // A mobile-to-desktop emulation change may reload its current document.
+  // Start desktop from a blank page instead to avoid loading the game twice.
+  await p.close();
+  p=await openPage();
   await enter(1280,800);
   await p.waitForSelector('#touch-build',{hidden:true});
   await p.waitForSelector('#net',{visible:true});await p.waitForSelector('#build',{visible:true});
   assert.deepEqual(errors,[]);
+  mark('Desktop controls checks complete');
 });
