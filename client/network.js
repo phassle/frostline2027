@@ -35,7 +35,7 @@ for(let u of units)if(!ids.has(u.id)){scene.remove(u.obj,u.sel);if(u===controlle
 units=units.filter(u=>ids.has(u.id));selected=selected.filter(u=>ids.has(u.id))
 for(let [id,k,t,x,z,h,heading,cd,dest] of s.units){
 t=localTeam(t);let u=idUnit(id)
-if(u&&u.k!==k){scene.remove(u.obj,u.sel);units=units.filter(a=>a!==u);u=null}if(!u){u=spawn(k,t,x,z);u.id=id}
+if(u&&(u.k!==k||u.t!==t)){if(u===controlled)view(0);scene.remove(u.obj,u.sel);units=units.filter(a=>a!==u);selected=selected.filter(a=>a!==u);u=null}if(!u){u=spawn(k,t,x,z);u.id=id}
 if(!resuming&&u.h>h)burst(u,u,true)
 Object.assign(u,{h,heading,cd,dest,tx:x,tz:z})
 if(resuming||D(u,P(x,z))>9){u.x=x;u.z=z}
