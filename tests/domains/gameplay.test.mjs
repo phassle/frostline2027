@@ -245,6 +245,7 @@ test('mobile solo can raise difficulty in an existing match without resetting it
       await step('select Advanced from Pause');
       await page.select('#pause-rival-difficulty', 'advanced');
       assert.deepEqual(await page.evaluate(readState), { ...before, level: 'advanced', interval: 1 });
+      if (capturePass) await page.screenshot({path:join(evidence,'mobile-difficulty.png')});
       await page.click('#resume');
       await page.waitForSelector('#modal[open]', { hidden: true });
       await page.waitForFunction(previous => elapsed > previous, {}, before.elapsed);

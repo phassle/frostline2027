@@ -59,16 +59,36 @@ jobs:
         run: |
           npm ci --prefix tests/domains --ignore-scripts --no-audit --no-fund
           bash scripts/build.sh
-      - name: Verify the mobile Field Manual and desktop gameplay
+      - name: Exercise browser gameplay journeys and capture screenshots
+        env:
+          FROSTLINE_BROWSER_SCREENSHOTS: '1'
         run: npm run test:gameplay --prefix tests/domains
-      - name: Retain failure screenshots and action log
-        if: failure()
+      - name: Match Gherkin scenarios to passing journeys and screenshots
+        run: node tests/domains/verify-browser-evidence.mjs
+      - name: Retain browser screenshots and action log
+        id: evidence
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: frostline-browser-failure
-          path: artifacts/frostline-browser/
+          name: frostline-browser-evidence-${{ github.run_attempt }}
+          path: |
+            artifacts/frostline-browser/
+            tests/domains/features/browser-gameplay.feature
           if-no-files-found: warn
-          retention-days: 7
+          retention-days: 14
+      - name: Add the screenshot evidence to the run summary
+        if: always()
+        env:
+          EVIDENCE_URL: ${{ steps.evidence.outputs.artifact-url }}
+        run: |
+          {
+            echo '### Frostline browser gameplay evidence'
+            if [ -n "$EVIDENCE_URL" ]; then
+              printf '[Download screenshots, action trace and Gherkin scenarios](%s)\n' "$EVIDENCE_URL"
+            else
+              echo 'No evidence artifact was uploaded; inspect the browser job log.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
   publish:
     needs: [verify, browser-regressions]
