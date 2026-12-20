@@ -25,6 +25,10 @@ jobs:
           node score-test.cjs
           node test.mjs
           node simulation.cjs
+          node simulation-clock-test.cjs
+          node rival-portfolio-test.cjs
+      - name: Replay the locked rival regression suite
+        run: node tests/rival-locked/check.cjs
       - name: Build and verify Worker
         run: |
           bash scripts/build.sh
@@ -38,8 +42,36 @@ jobs:
           npm ci --prefix tests/domains --ignore-scripts --no-audit --no-fund
           npm test --prefix tests/domains
 
+  browser-regressions:
+    name: Browser gameplay
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      FROSTLINE_ISOLATED_CONTAINER: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install pinned Chromium and build the local Worker
+        run: |
+          npm ci --prefix tests/domains --ignore-scripts --no-audit --no-fund
+          bash scripts/build.sh
+      - name: Verify the mobile Field Manual and desktop gameplay
+        run: npm run test:gameplay --prefix tests/domains
+      - name: Retain failure screenshots and action log
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: frostline-browser-failure
+          path: artifacts/frostline-browser/
+          if-no-files-found: warn
+          retention-days: 7
+
   publish:
-    needs: verify
+    needs: [verify, browser-regressions]
     if: github.repository == 'phassle/frostline2027' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
