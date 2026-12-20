@@ -1,6 +1,6 @@
 {
   "name": "frostline-browser-checks",
   "private": true,
-  "scripts": { "test": "node --test --test-concurrency=1 domains.test.mjs coach.test.mjs", "test:gameplay": "node --test gameplay.test.mjs" },
+  "scripts": { "test": "node --test --test-concurrency=1 domains.test.mjs coach.test.mjs mobile-hud.test.mjs", "test:gameplay": "node --test gameplay.test.mjs" },
   "devDependencies": { "@sparticuz/chromium": "158.0.1", "puppeteer-core": "26.3.0" }
 }
