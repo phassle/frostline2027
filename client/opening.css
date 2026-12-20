@@ -1,0 +1,40 @@
+#opening[hidden],#opening section[hidden]{display:none}
+#opening{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;z-index:500;isolation:isolate;display:grid;place-items:center;overflow:hidden;background:#07121d;color:#eef8fc;--intro-a:#75f0d7;font:16px/1.45 system-ui,sans-serif}
+#opening section{position:relative;inset:auto;max-width:none;padding:0;border:0;background:none;display:grid;box-shadow:none;height:100%;width:100%;min-height:0;overflow:hidden}
+#opening button,#brief button,#brief select{min-height:44px}
+#opening button:focus-visible,#brief :focus-visible{outline:2px solid #fff;outline-offset:3px}
+#opening .poster-stage{grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;padding:clamp(10px,3vw,32px) 16px max(16px,env(safe-area-inset-bottom))}
+#opening .poster-stage::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 38%,#29475d,#07121d 68%)}
+#opening .poster-stage img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 12px 50px #0009;border:1px solid #c5f3ff35}
+#opening .poster-controls{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding-top:12px}
+#opening .stage-secondary,#brief .brief-secondary{background:#102838;color:#dbf4fa;border:1px solid #668b9e;padding:9px 14px}
+#opening iframe{width:100%;height:100%;border:0;position:absolute;inset:0;pointer-events:none}
+#opening .delivery-stage{background:radial-gradient(ellipse at 50% 36%,#2d4d67,#07121d 75%);align-items:end}
+#opening .delivery-panel{z-index:1;display:grid;grid-template-columns:1fr auto;align-items:end;gap:14px;padding:60px max(20px,5vw) max(20px,calc(14px + env(safe-area-inset-bottom)));background:linear-gradient(transparent,#07121df0 38%,#07121d)}
+#opening .delivery-panel p{margin:4px 0 0;color:#c4d9e7}
+#opening .delivery-panel span,#brief #chapter{font:700 11px/1.3 system-ui,sans-serif;letter-spacing:.18em;color:#75f0d7;text-transform:uppercase}
+#opening h1{margin:1px 0;font:800 clamp(27px,6vw,52px)/1 system-ui,sans-serif;letter-spacing:-.04em}
+#opening .launch{background:#75f0d7;color:#09241f;border:1px solid #acffec;padding:12px 20px;font:800 15px system-ui,sans-serif}
+#opening .delivery-actions{display:flex;gap:8px;align-items:center}
+#brief{width:min(540px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:clamp(16px,4vw,25px);border:1px solid #527a8e;border-top:3px solid #75f0d7;background:#0b1c2a;color:#f0f8fc;box-shadow:0 20px 60px #031016c9;overflow:auto;touch-action:pan-y}
+#brief::backdrop{background:#04101ad9}
+#brief #topic{font:800 clamp(26px,5vw,36px)/1.08 system-ui,sans-serif;margin:12px 0 9px;letter-spacing:-.035em}
+#brief progress{display:block;width:100%;height:5px;margin:9px 0 0;accent-color:#75f0d7}
+#brief #lesson{margin:0 0 13px;color:#dcf0fa;font:15px/1.42 system-ui,sans-serif}
+#brief #lesson p{margin:0 0 .55em}
+#brief #lesson strong{display:inline;color:#f1fffb;font-weight:750}
+#brief #lesson ul{margin:.5em 0;padding-left:1.15em}
+#brief #lesson li+li{margin-top:.3em}
+#brief .brief-settings{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+#brief .brief-settings label{margin:0;padding:5px 8px;display:flex;min-height:44px;align-items:center;gap:6px;justify-content:flex-start;border-radius:7px;background:#102838;color:#deeef4;font:650 12px/1.25 system-ui,sans-serif}
+#brief .brief-settings label:has(select){justify-content:space-between}
+#brief select,#pause-rival-difficulty{min-width:0;color:#f1fbff;background:#152d40;border:1px solid #6c8497;border-radius:5px;font:650 14px system-ui,sans-serif;padding:4px}
+#brief #go{margin:0 0 0 auto;padding:10px 18px;font:800 14px system-ui,sans-serif}
+#brief .brief-actions{display:flex;gap:8px;flex-wrap:wrap}
+#brief .brief-actions button{margin:0}
+@media(max-width:500px){
+ #opening .delivery-panel{grid-template-columns:1fr;padding-top:40px}
+ #opening .delivery-actions button{flex:1}
+ #brief .brief-settings{grid-template-columns:1fr}
+ #brief .brief-settings label{min-height:40px}
+}

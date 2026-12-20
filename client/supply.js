@@ -162,11 +162,12 @@ document.body.className='reel'
 let css=document.createElement('style');css.textContent=`
 body.reel> :not(canvas):not(#reel){display:none!important}
 #reel{position:fixed;inset:auto 0 0;background:linear-gradient(transparent,#010031dc);display:flex;align-items:center;gap:8px;padding:36px 4vw 20px}
+#reel[hidden]{display:none!important}
 #reel div{flex:1;font:bold 17px Arial;color:#fafaf4}
 #reel small{color:#ffec9b;margin-bottom:4px}#reel a{color:#010031;background:#ffec9b;border-radius:6px;padding:11px;text-decoration:none;font:bold 13px Arial}
 @media(max-width:600px){#reel{flex-wrap:wrap}#reel div{min-width:100%}}
 `;document.head.append(css)
-let ui=document.createElement('div');ui.id='reel';ui.innerHTML='<div><small>FROSTLINE 2027　 /　 MONTERRO</small>Special delivery</div><button id="still">Pause</button><button id="again">Replay</button><a href="/">Play game</a>';document.body.append(ui)
+let ui=document.createElement('div');ui.id='reel';ui.innerHTML='<div><small>FROSTLINE 2027　 /　 MONTERRO</small>Special delivery</div><button id="still">Pause</button><button id="again">Replay</button><a href="/">Play game</a>';document.body.append(ui);if(new URLSearchParams(location.search).get('embed')==='1')ui.hidden=true
 $('again').onclick=()=>{reelStart=0;freeze=false;$('still').textContent='Pause'}
 $('still').onclick=()=>{freeze=!freeze;$('still').textContent=freeze?'Resume':'Pause';reelStart=performance.now()-(elapsed-55)*1000}
 for(let u of units){u.obj.visible=u.sel.visible=false}
