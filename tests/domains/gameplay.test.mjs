@@ -228,6 +228,12 @@ test('mobile solo can raise difficulty in an existing match without resetting it
       await step('select the starting army');
       await page.click('#all');
       await page.waitForFunction(() => /[1-9]\d* SELECTED/.test(document.getElementById('sel').textContent));
+      // The phone HUD keeps Scan inside the Goals drawer by default.
+      if(await page.$('#touch-goals')){
+        await step('open Goals for Scan');
+        await page.click('#touch-goals');
+        await page.waitForSelector('#scan',{visible:true});
+      }
       await page.click('#scan');
       await page.waitForFunction(() => elapsed > 0);
       await step('open Pause');
