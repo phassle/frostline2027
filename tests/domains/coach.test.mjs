@@ -111,6 +111,7 @@ test('Beginner opens the coach on mobile; Intermediate is opt-in and classic has
     await p.goto(base+'/?play=1',{waitUntil:'domcontentloaded'});
     await p.waitForSelector('#brief[open]'); await p.select('#rival-difficulty','beginner'); await p.click('#skip');
     await p.evaluate(()=>{spawn(1,0,9,38);spawn(1,0,12,43);spawn(7,0,15,53);});
+    await p.click('#touch-coach');
     await p.waitForSelector('#coach-ask',{visible:true});
     assert.match(await p.$eval('#coach-step',e=>e.textContent),/Push toward the rival HQ/);
   };

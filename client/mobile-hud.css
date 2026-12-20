@@ -1,0 +1,97 @@
+#touch-menu-items{display:contents}
+/* Desktop keeps the existing HUD. Phone drawers do not change game input. */
+.touch-ui{display:none!important}
+@media (max-width:690px),(max-width:950px) and (max-height:540px) and (pointer:coarse){
+  body:not(.reel){
+    --touch-bottom:max(9px, env(safe-area-inset-bottom, 0px));
+    --touch-drawer-bottom:calc(var(--touch-bottom) + 56px);
+  }
+  body:not(.reel) .touch-ui{display:inline-flex!important;align-items:center;justify-content:center}
+  body:not(.reel) #hud{
+    left:6px;right:6px;top:max(5px, env(safe-area-inset-top, 0px));min-height:43px;
+    gap:4px;padding:3px 4px 3px 7px;flex-wrap:nowrap;z-index:5;
+  }
+  body:not(.reel) #hud #money{font-size:13px;margin:0 2px}
+  body:not(.reel) #hud #power{display:block;font-size:10px;white-space:nowrap;margin:0 2px}
+  body:not(.reel) #hud em{min-width:0;order:2}
+  body:not(.reel) #hud #money,body:not(.reel) #hud #power{order:1}
+  body:not(.reel) #hud > button{order:3}
+  body:not(.reel) #hud button{min-height:36px;padding:4px 7px;font-size:11px;white-space:nowrap}
+  body:not(.reel) #hud #help,body:not(.reel) #hud #pause{min-width:31px;padding-inline:5px}
+  body:not(.reel) #hud #coach-toggle:not([hidden]){min-width:0}
+  #touch-menu-items{display:none}
+  .touch-ui[aria-expanded=true]{border-color:#62f5d686;background:#245354;color:#baf9e9}
+  body:not(.reel)[data-touch-sheet=menu] #touch-menu-items{
+    position:absolute;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;
+    padding:5px;max-width:calc(100vw - 14px);right:0;top:calc(100% + 6px);
+    background:var(--p);border:1px solid #c1e6ff30;border-radius:8px;
+  }
+  body:not(.reel)[data-touch-sheet=menu] #touch-menu-items #sound{display:block}
+  body:not(.reel) #hud #touch-menu-items #music span{display:inline}
+  body:not(.ground):not(.reel) #mission{
+    display:contents;position:static;background:none;border:0;box-shadow:none;padding:0;
+  }
+  body:not(.ground):not(.reel) #mission > :not(#coach-panel){display:none}
+  body:not(.ground):not(.reel)[data-touch-sheet=goals] #mission{
+    display:block;position:fixed;left:6px;right:6px;top:auto;
+    bottom:var(--touch-drawer-bottom);width:auto;max-width:none;max-height:min(48dvh, 280px);
+    overflow:auto;overscroll-behavior:contain;background:var(--p);border:1px solid #c1e6ff30;
+    border-radius:11px;box-shadow:0 6px 20px #021a3433;padding:10px;z-index:4;
+  }
+  body:not(.ground):not(.reel)[data-touch-sheet=goals] #mission > :not(#coach-panel):not([hidden]){display:revert}
+  body:not(.ground):not(.reel)[data-touch-sheet=goals] #mission #cmd{display:flex;gap:5px;flex-wrap:wrap}
+  #mission, #mission *{touch-action:pan-y}
+  body:not(.ground):not(.reel) #coach-panel:not([hidden]){
+    position:fixed;top:calc(max(5px, env(safe-area-inset-top, 0px)) + 48px);
+    left:6px;max-width:calc(100vw - 57px);width:max-content;margin:0;
+    padding:3px 5px 3px 8px;display:grid;grid-template-columns:1fr auto;
+    align-items:center;row-gap:1px;column-gap:5px;z-index:3;line-height:1.16;
+    border:1px solid #76e4cf55;border-left:3px solid #76e4cf;
+    border-radius:8px;background:#102e3cec;
+  }
+  #coach-panel > small{grid-column:1;grid-row:1;max-width:100%;font-size:8px}
+  #coach-panel > div{grid-column:1;grid-row:2;min-width:0}
+  #coach-step{margin:0;font:700 12px Arial,sans-serif}
+  #coach-why,#coach-panel #coach-ask{display:none}
+  #coach-panel #touch-coach{grid-column:2;grid-row:1/span 2;min-width:38px;min-height:35px;padding:3px 5px;font-size:11px;color:#baf9e9}
+  body[data-touch-coach=open] #coach-panel{max-width:min(290px,calc(100vw - 57px))}
+  body[data-touch-coach=open] #coach-why{display:block;margin:4px 0 1px}
+  body[data-touch-coach=open] #coach-panel #coach-ask:not([hidden]){display:block;grid-column:1/-1;justify-self:start}
+  body[data-touch-sheet=menu] #coach-panel,
+  body[data-touch-sheet=goals] #coach-panel{visibility:hidden}
+  body:not(.ground):not(.reel) #zoom{
+    top:calc(max(5px, env(safe-area-inset-top, 0px)) + 48px);right:6px;
+    padding:3px;gap:3px;z-index:2;
+  }
+  body:not(.ground):not(.reel) #zoom button{width:32px;min-height:31px;padding:3px;font-size:16px}
+  body:not(.ground):not(.reel) footer{
+    display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;
+    bottom:var(--touch-bottom);left:6px;right:6px;width:auto;z-index:5;padding:4px;
+  }
+  body:not(.ground):not(.reel) footer small,body:not(.ground):not(.reel) #walk{display:none}
+  body:not(.ground):not(.reel) footer button{
+    padding:3px 1px;min-width:0;min-height:43px;font-size:11px;line-height:1.08;overflow-wrap:normal;
+  }
+  body:not(.ground):not(.reel) #build{display:none}
+  body:not(.ground):not(.reel)[data-touch-sheet=build] #build{
+    display:flex;left:6px;right:6px;bottom:var(--touch-drawer-bottom);
+    transform:none;width:auto;justify-content:stretch;z-index:4;gap:4px;
+  }
+  body:not(.ground):not(.reel) #build button{min-width:0;flex:1;min-height:52px;height:auto;padding:3px 1px;font-size:10px}
+  body:not(.ground):not(.reel) #build svg{height:16px;width:24px;margin-bottom:1px}
+  body:not(.ground):not(.reel) #build small{margin-top:4px;font-size:9px}
+  body:not(.ground):not(.reel) aside{display:none}
+  body:not(.ground):not(.reel)[data-touch-sheet=map] aside{display:block;left:6px;bottom:var(--touch-drawer-bottom);z-index:4}
+  #map{width:105px;height:110px}
+  body:not(.ground):not(.reel) #tips{display:none;pointer-events:none}
+  body:not(.ground):not(.reel)[data-touch-action=yes]:not([data-touch-sheet]) #tips{
+    display:block;bottom:var(--touch-drawer-bottom);max-width:90vw;z-index:2;
+  }
+  body:not(.ground):not(.reel) #tag{
+    top:auto;bottom:var(--touch-drawer-bottom);max-width:88vw;pointer-events:none;z-index:2;
+  }
+  body:not(.ground):not(.reel) #tag.routine{display:none}
+  body:not(.ground):not(.reel) #drop{top:auto!important;bottom:calc(var(--touch-bottom) + 94px)}
+  body.ground:not(.reel) footer{bottom:var(--touch-bottom)}
+  body.ground:not(.reel) #stick,body.ground:not(.reel) #shoot{bottom:calc(var(--touch-bottom) + 9px)}
+}

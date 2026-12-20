@@ -70,8 +70,25 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+  mobile-hud:
+    name: Mobile HUD
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install Chromium and exercise mobile layout
+        run: |
+          npm ci --prefix tests/domains --ignore-scripts --no-audit --no-fund
+          bash scripts/build.sh
+          node --test tests/domains/mobile-hud.test.mjs
+
   publish:
-    needs: [verify, browser-regressions]
+    needs: [verify, browser-regressions, mobile-hud]
     if: github.repository == 'phassle/frostline2027' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
