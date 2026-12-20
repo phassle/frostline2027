@@ -1,0 +1,7 @@
+Frostline source: phassle/frostline2027 commit 8c40040 (unchanged files read by the test).
+Microsoft PICT: microsoft/pict commit 77dfe5117b8191330f842a21ce8512ed53dde948, built from source using upstream Makefile (make pict).
+The PICT TSV is the raw output, before adding mandatory baseline and ablation rows.
+2ccea3b51e89802c5ec92fc665b8f31c87da1579687c5ca434e7583b611b46c5  exact-8c40040/client/frontier.js
+a9cf17f390f9dd0e3338f3eee16ec5eb8d3f7c67eb48675e21325fa1d356b5ff  exact-8c40040/client/game.js
+721c891b05513364d7e2bdef50c10cc1119fa163f214cbddebb01acac1f5642a  exact-8c40040/client/network.js
+8c40040f176a56635cc473e5bd0b08250d0e1167

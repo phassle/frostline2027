@@ -1,0 +1,4 @@
+interface:
+  display_name: "Verify Frostline"
+policy:
+  allow_implicit_invocation: false
