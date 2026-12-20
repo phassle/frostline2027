@@ -1,7 +1,9 @@
+const FrostlineTraining=require('./client/training-rules.js')
+require('./training-rules-test.cjs')
 const vm=require('vm'),fs=require('fs')
 let s=fs.readFileSync('client/game.js','utf8'),n=fs.readFileSync('client/network.js','utf8')
 let core=s.slice(s.indexOf('const names='),s.indexOf('let paths=')).replace(/function ring[\s\S]*?function spawn/,'let marker={position:{set(){}}};function ring(){return marker}function spawn').replace(/let obj=models.*?clone\(\)/,'let obj={visible:true,position:{set(){}},rotation:{}}').replace(/function burst[\s\S]*?function shoot/,'function burst(){} function shoot')
-const state=()=>{let c=vm.createContext({crypto,performance,setInterval(){},console});vm.runInContext(`let rand=()=>.5,scene={add(){},remove(){}},$=()=>({}),P=(x,z)=>({x,z}),clamp=(x,l,h)=>Math.max(l,Math.min(x,h)),D=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),cos=Math.cos,sin=Math.sin;function finish(won){ended=true;outcome=won};`+core+n,c);return x=>vm.runInContext(x,c)}
+const state=()=>{let c=vm.createContext({crypto,performance,setInterval(){},console,FrostlineTraining});vm.runInContext(`let rand=()=>.5,scene={add(){},remove(){}},$=()=>({}),P=(x,z)=>({x,z}),clamp=(x,l,h)=>Math.max(l,Math.min(x,h)),D=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),cos=Math.cos,sin=Math.sin;function finish(won){ended=true;outcome=won};`+core+n,c);return x=>vm.runInContext(x,c)}
 let host=state(),clients=Array.from({length:6},state)
 host("role='host';active=true")
 clients.forEach((f,i)=>f("role='guest';controlled=army()["+i+"];keys.w=true"))
@@ -142,11 +144,11 @@ assert(plans('loot[0].owner===patrol[1].id&&patrol[1].perks===1'),'The in-world 
 assert.equal(plans('rivalPlan.kind'),'contest','A collected crate immediately ends the diversion')
 
 let arenaAI=state()
-arenaAI("startArena();addBase('rival');elapsed=15;Object.assign(army()[0],P(frontier[0].x,frontier[0].z));tick(1)")
+arenaAI("importState(initialArenaState(),true);addBase('rival');elapsed=15;Object.assign(army()[0],P(frontier[0].x,frontier[0].z));tick(1)")
 assert.equal(arenaAI('army(1).some(u=>u.frontierGuard)'),false,'Free-for-all remains player-controlled')
 console.log('Campaign AI: bounded frontier pressure, clearable pursuit, supply and mode isolation OK')
 let server=state(),rivals=Array.from({length:9},state)
-server("role='host';startArena()")
+server("role='host';importState(initialArenaState(),true)")
 function syncAll(){let data=server('JSON.stringify(snapshot())');for(let f of rivals)f('importState('+data+')')}
 for(let f of rivals){f("role='guest'");server("addBase('"+f("session")+"')")}
 syncAll()
@@ -201,3 +203,5 @@ for(const team of [0,1]){
  assert.deepEqual(result,{voltage0:team?35:25,voltage1:team?-25:-35,voltage2:team?35:25,online:true,offline:true,restored:true});
  console.log('Campaign side',team,result);
 }
+
+require('./simulation-clock-test.cjs')
