@@ -58,6 +58,20 @@ npm test --prefix tests/domains
 
 The same suite runs before deployment in CI. It uses pinned Chromium on Linux; set `CHROME` to an installed executable on other platforms. It runs the built Worker and an in-memory SQLite stand-in for D1 exclusively in the test process. Browser interception serves the three HTTPS origins locally, so the suite checks navigation, fallback and resume without Cloudflare credentials, public DNS/TLS, or real saved worlds. The existing production HTTP smoke runs separately after an authorized deployment.
 
+### Mobile radar acceptance test
+
+The [Gherkin scenario](tests/domains/features/mobile-radar.feature) and the Playwright test share the `@mobile-goals-scan` tag. Playwright owns the radar assertion; the existing Puppeteer tests still cover unrelated gameplay and browser controls. The test starts the assembled Worker locally and uses mobile Chromium at 390 × 844. It does not use a production URL, Cloudflare account, or real player data.
+
+```bash
+npm ci --prefix tests/domains
+node tests/domains/node_modules/playwright/cli.js install chromium
+bash scripts/build.sh
+npm run test:playwright --prefix tests/domains
+```
+
+Open the **Mobile radar (Playwright)** job summary on the PR for its evidence link. The job saves a screenshot of the live radar on success, and a screenshot, trace and WebM clip on failure. The [repo instructions](AGENTS.md) describe the optional Codex Planner → Generator → Healer workflow; it does not run in CI.
+
+
 ## Source map
 
 - `client/game.js` — rendering, camera, combat, AI, economy and base ownership
