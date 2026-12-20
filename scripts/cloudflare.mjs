@@ -43,6 +43,7 @@ if(!dry){
 await writeFile(cfg,JSON.stringify({
   name,main:'server/index.js',compatibility_date:'2025-11-01',
   workers_dev:true,preview_urls:false,
+  vars:{COACH_JEV_ENABLED:process.env.FROSTLINE_ENABLE_JEV_COACH==='1'?'1':'0'},
   d1_databases:[{binding:'DB',database_name:database,database_id:id}]
 }))
 const args=['deploy','--config',cfg]

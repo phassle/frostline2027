@@ -34,3 +34,12 @@ For review, embed only relevant test screenshots in the PR body. The
 change](https://github.com/phassle/frostline2027/pull/25) in Chromium at 390×844
 and 1280×800. The test uses a controlled invocation of the production transition
 callback; these stills do not show autoplay timing or certify Safari audio.
+
+## Related mobile browser checks
+
+- The [Mobile HUD scenarios](../../tests/domains/features/mobile-map-hud.feature)
+  exercise drawer behavior through the separate **Mobile HUD** job.
+- The [Mobile radar scenario](../../tests/domains/features/mobile-radar.feature)
+  runs through **Mobile radar (Playwright)**, which retains its own screenshots,
+  failure trace and failure clip. Neither suite is duplicated in the six
+  Puppeteer evidence journeys above.

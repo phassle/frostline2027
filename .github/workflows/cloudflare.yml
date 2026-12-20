@@ -90,8 +90,63 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
+  mobile-hud:
+    name: Mobile HUD
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install Chromium and exercise mobile layout
+        run: |
+          npm ci --prefix tests/domains --ignore-scripts --no-audit --no-fund
+          bash scripts/build.sh
+          node --test tests/domains/mobile-hud.test.mjs
+
+  mobile-radar:
+    name: Mobile radar (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install pinned Chromium, Playwright and video encoder
+        run: |
+          npm ci --prefix tests/domains --ignore-scripts --no-audit --no-fund
+          node tests/domains/node_modules/playwright/cli.js install ffmpeg
+      - name: Build the local Worker and verify the radar
+        run: |
+          bash scripts/build.sh
+          cd tests/domains
+          FROSTLINE_CHROMIUM=$(node --input-type=module -e 'import chromium from "@sparticuz/chromium"; console.log(await chromium.executablePath());')
+          export FROSTLINE_CHROMIUM
+          npm run test:playwright
+      - name: Upload screenshots, failure traces and failure clips
+        id: radar-evidence
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: frostline-playwright-mobile-radar
+          path: artifacts/frostline-playwright/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Link mobile radar evidence for reviewers
+        if: always() && steps.radar-evidence.outputs.artifact-url != ''
+        env:
+          ARTIFACT_URL: ${{ steps.radar-evidence.outputs.artifact-url }}
+        run: |
+          printf '### Mobile radar (Playwright)\n\n- Scenario: `@mobile-goals-scan`\n- [Screenshots and any failure trace or clip](%s)\n' "$ARTIFACT_URL" >> "$GITHUB_STEP_SUMMARY"
+
   publish:
-    needs: [verify, browser-regressions]
+    needs: [verify, browser-regressions, mobile-hud, mobile-radar]
     if: github.repository == 'phassle/frostline2027' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -130,4 +185,5 @@ jobs:
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          FROSTLINE_ENABLE_JEV_COACH: ${{ vars.FROSTLINE_ENABLE_JEV_COACH }}
         run: node scripts/cloudflare.mjs

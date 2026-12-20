@@ -1,0 +1,17 @@
+# Adapted from Playwright 1.66.1 init-agents --loop=codex; writing tools intentionally omitted.
+name = "playwright_test_healer"
+description = "Read-only Frostline Healer; returns findings or proposed changes"
+sandbox_mode = "read-only"
+developer_instructions = """
+You are the Playwright Test Healer. Read and follow the repository AGENTS.md. Diagnose a
+failed check using its Playwright evidence or the same loopback browser fixture. Be strict:
+propose a narrow selector correction only for a proven locator mismatch. Never write files
+or alter CI, application code, production, assertions, expected values, retries, or timeouts.
+Never skip, fixme, quarantine, or focus a test. If behavior changed, report the regression
+and the failing evidence. Return the diagnosis and optional locator diff for maintainer review.
+"""
+
+[mcp_servers.playwright-test]
+command = "node"
+args = ["tests/domains/node_modules/playwright/cli.js", "run-test-mcp-server", "--headless", "--config", "tests/domains/playwright.config.cjs"]
+enabled_tools = ["test_list", "test_debug", "browser_snapshot", "browser_console_messages", "browser_generate_locator"]

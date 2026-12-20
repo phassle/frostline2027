@@ -1,0 +1,11 @@
+#coach-toggle[hidden],#coach-panel[hidden]{display:none}
+#coach-toggle{color:#8bf5d0;white-space:nowrap;min-height:30px}
+#coach-toggle[aria-expanded=true]{background:#245354;border-color:#62f5d686}
+#coach-panel{margin-top:7px;padding:7px 8px;border-left:2px solid #73e7cf;border-radius:4px;background:#102e3c;color:#ecf8ff;line-height:1.28}
+#coach-panel small{color:#a7e8d8;letter-spacing:.35px}
+#coach-step{margin:4px 0 3px;font-size:13px;font-weight:700}
+#coach-why{margin:0;color:#d4e6ed;font-size:12px}
+@media(max-height:540px){#coach-panel{padding:5px 7px}#coach-why{font-size:11px}}
+
+#coach-ask{margin-top:5px;padding:4px 7px;font-size:11px;color:#8bf5d0}
+#coach-ask[hidden]{display:none}
