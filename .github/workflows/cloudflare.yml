@@ -27,6 +27,7 @@ jobs:
           node simulation.cjs
           node simulation-clock-test.cjs
           node rival-portfolio-test.cjs
+          node --test tests/ai-opening/gate.test.mjs
       - name: Replay the locked rival regression suite
         run: node tests/rival-locked/check.cjs
       - name: Build and verify Worker
