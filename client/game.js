@@ -560,10 +560,14 @@ function runLeaguePolicy(c,t){
  } else send(offense,target,target);
 }
 
+function rivalDecisionInterval(level){
+ return level==='beginner'?4:level==='intermediate'?2:1;
+}
 function tickRivalPortfolio(dt){
  if(!rivalPortfolio||arena||ended)return
  if(rivalPortfolio.leanStart){
-  const decision=Math.floor(elapsed+1e-8)>Math.floor(elapsed-dt+1e-8);
+  const rivalDecisionGap=rivalDecisionInterval(role?'advanced':rivalPortfolio.difficulty);
+  const decision=Math.floor((elapsed+1e-8)/rivalDecisionGap)>Math.floor((elapsed-dt+1e-8)/rivalDecisionGap);
   asCampaignRival(()=>{if(decision)runLeaguePolicy(leaguePolicy,1);baseTick(dt);advanceFrontier(dt)});
   return
  }
@@ -1022,3 +1026,37 @@ if(eye.k){g.fillStyle=metal;g.fillRect(-w,-48,2*w,48);g.fillStyle='#19252a';g.fi
 g.restore()
 g.save();g.translate(w/2,h/2);g.strokeStyle='#162619';g.lineWidth=2;g.beginPath();for(let j=-5;j<=5;j++)if(j){g.moveTo(j*13,0);g.lineTo(j*13,j%2?5:10)}g.moveTo(-70,0);g.lineTo(-9,0);g.moveTo(9,0);g.lineTo(70,0);g.moveTo(0,8);g.lineTo(0,62);g.stroke();g.restore()
 }}
+
+// Older saves with no difficulty still use the original Advanced cadence.
+const difficultyChoices=[['beginner','Beginner'],['intermediate','Intermediate'],['advanced','Advanced']];
+function soloDifficultyAvailable(){
+ return !role&&!showcase&&campaignRace()&&rivalPortfolio.leanStart&&!ended;
+}
+function mountDifficulty(id,before,canChange){
+ const label=document.createElement('label'),select=document.createElement('select');
+ label.htmlFor=select.id=id; label.textContent='Difficulty ';
+ for(const [value,title] of difficultyChoices){
+  const option=document.createElement('option');option.value=value;option.textContent=title;select.append(option);
+ }
+ select.addEventListener('change',()=>{
+  if(soloDifficultyAvailable()&&canChange()&&difficultyChoices.some(([value])=>value===select.value)){
+   rivalPortfolio.difficulty=select.value;
+  }
+ });
+ label.append(select);before.before(label);
+ return select;
+}
+document.addEventListener('DOMContentLoaded',()=>{
+ if(!soloDifficultyAvailable())return;
+ const initial=mountDifficulty('rival-difficulty',$('go'),()=>!active&&$('brief').open);
+ initial.value='intermediate';
+ rivalPortfolio.difficulty=initial.value;
+ const midMatch=mountDifficulty('pause-rival-difficulty',$('info'),()=>!$('brief').open&&paused&&$('modal').open&&$('title').textContent==='Paused');
+ const label=midMatch.parentElement;
+ label.hidden=true;
+ $('modal').addEventListener('beforetoggle',event=>{
+  if(event.newState!=='open')return;
+  label.hidden=$('title').textContent!=='Paused'||$('brief').open||!soloDifficultyAvailable();
+  if(!label.hidden)midMatch.value=rivalPortfolio.difficulty??'advanced';
+ });
+});

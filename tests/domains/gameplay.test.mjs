@@ -64,7 +64,7 @@ after(async () => {
   }
 });
 
-async function session(journey, viewport, run) {
+async function session(journey, viewport, run, setupBriefing) {
   const context = await browser.createBrowserContext();
   let page;
   const requests = [], errors = [], external = [];
@@ -99,6 +99,7 @@ async function session(journey, viewport, run) {
     await page.goto(origin + '/', { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => document.getElementById('brief')?.open, { polling: 'mutation', timeout: 35000 });
     assert.equal(await page.title(), 'Frostline 2027');
+    if (setupBriefing) await setupBriefing(page, step);
     await step('skip tutorial');
     await page.click('#skip');
     await page.waitForSelector('#brief[open]', { hidden: true });
@@ -204,4 +205,41 @@ test('desktop enters and leaves FPV and opens and closes Multiplayer', { timeout
     await page.waitForFunction(() => /[1-9]\d* SELECTED/.test(document.getElementById('sel').textContent));
     assert.equal(await page.evaluate(() => Boolean(localStorage.frostSave)), false);
   });
+});
+
+test('mobile solo can raise difficulty in an existing match without resetting it', { timeout: 110000 }, async () => {
+  await session('mobile-difficulty', { width: 390, height: 844, isMobile: true, hasTouch: true },
+    async (page, step) => {
+      await step('select the starting army');
+      await page.click('#all');
+      await page.waitForFunction(() => /[1-9]\d* SELECTED/.test(document.getElementById('sel').textContent));
+      await page.click('#scan');
+      await page.waitForFunction(() => elapsed > 0);
+      await step('open Pause');
+      await page.click('#pause');
+      await page.waitForSelector('#modal[open] #pause-rival-difficulty', { visible: true });
+      const readState = () => ({
+        cash, elapsed, ids: units.map(u => u.id), selected: selected.map(u => u.id),
+        level: snapshot().rivalPortfolio.difficulty,
+        interval: rivalDecisionInterval(rivalPortfolio.difficulty),
+      });
+      const before = await page.evaluate(readState);
+      assert.equal(before.level, 'beginner');
+      assert.equal(before.interval, 4);
+      assert.equal(await page.$eval('#pause-rival-difficulty', el => el.value), 'beginner');
+      await step('select Advanced from Pause');
+      await page.select('#pause-rival-difficulty', 'advanced');
+      assert.deepEqual(await page.evaluate(readState), { ...before, level: 'advanced', interval: 1 });
+      await page.click('#resume');
+      await page.waitForSelector('#modal[open]', { hidden: true });
+      await page.waitForFunction(previous => elapsed > previous, {}, before.elapsed);
+      await page.click('#pause');
+      assert.equal(await page.$eval('#pause-rival-difficulty', el => el.value), 'advanced');
+      await page.click('#resume');
+    }, async (page, step) => {
+      await page.waitForSelector('#brief[open] #rival-difficulty', { visible: true });
+      assert.equal(await page.$eval('#rival-difficulty', el => el.value), 'intermediate');
+      await step('select Beginner in the briefing');
+      await page.select('#rival-difficulty', 'beginner');
+    });
 });
