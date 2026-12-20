@@ -22,5 +22,7 @@ Feature: Map-first mobile controls
     Then Multiplayer remains available
 
   Scenario: Returning from first person restores the mobile controls
-    When I enter first person and return to the overview
+    When I enter first person and open More
+    Then Multiplayer and Music remain available instead of the menu closing itself
+    When I return to the overview
     Then Build and the regular mobile controls are visible again

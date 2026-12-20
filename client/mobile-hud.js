@@ -35,8 +35,12 @@
   });
   match.addEventListener('change',()=>{show(null);detail(false)});
   screenEl.addEventListener('pointerdown',()=>{if(match.matches){show(null);detail(false)}});
+  let previousMode=mode;
   setInterval(()=>{
-    if(match.matches&&mode&&root.dataset.touchSheet)show(null);
+    if(mode!==previousMode){
+      previousMode=mode;
+      if(match.matches){show(null);detail(false)}
+    }
     const action = match.matches && !mode && (placing>=0 || maintenance!==-1);
     if(action)root.dataset.touchAction='yes';else delete root.dataset.touchAction;
   },180);

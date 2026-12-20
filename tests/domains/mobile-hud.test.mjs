@@ -78,6 +78,13 @@ test('map-first portrait controls work at in-app viewport sizes', {timeout:14000
   await p.click('#net');await p.waitForSelector('#lobby[open]');
   await p.click('#closeLobby');await p.waitForSelector('#net',{hidden:true});
   await p.click('#fp');await p.waitForSelector('body.fighting');
+  // Give the HUD's mode observer more than two cycles; opening More in FPV
+  // must not be dismissed automatically by an observer for the old transition.
+  await p.evaluate(()=>new Promise(r=>setTimeout(r,420)));
+  await p.click('#touch-menu');await p.waitForSelector('#net',{visible:true});
+  await p.evaluate(()=>new Promise(r=>setTimeout(r,420)));
+  assert.equal(await p.$eval('#touch-menu',el=>el.getAttribute('aria-expanded')),'true');
+  await p.waitForSelector('#music',{visible:true});
   await p.click('#fp');await p.waitForSelector('#touch-build',{visible:true});
   await enter(1280,800);
   await p.waitForSelector('#touch-build',{hidden:true});
