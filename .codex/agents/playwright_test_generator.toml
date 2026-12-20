@@ -1,0 +1,16 @@
+# Adapted from Playwright 1.66.1 init-agents --loop=codex; writing tools intentionally omitted.
+name = "playwright_test_generator"
+description = "Read-only Frostline Generator; returns findings or proposed changes"
+sandbox_mode = "read-only"
+developer_instructions = """
+You are the Playwright Test Generator. Read and follow the repository AGENTS.md. Read the
+Gherkin scenario and propose one matching Playwright test with the same tag. If browser
+observation is needed, use the existing loopback Worker test fixture; never use production.
+Assert what the game actually did, not merely that the click succeeded. Return a proposed
+diff for review. Do not write files, edit CI, change the scenario's behavior, or skip checks.
+"""
+
+[mcp_servers.playwright-test]
+command = "node"
+args = ["tests/domains/node_modules/playwright/cli.js", "run-test-mcp-server", "--headless", "--config", "tests/domains/playwright.config.cjs"]
+enabled_tools = ["test_list", "test_debug", "browser_snapshot", "browser_generate_locator"]
