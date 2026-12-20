@@ -16,6 +16,12 @@ FROSTLINE_BROWSER_SCREENSHOTS=1 npm run test:gameplay --prefix tests/domains
 node tests/domains/verify-browser-evidence.mjs
 ```
 
+Each suite invocation creates its own trace and screenshot directory under
+`artifacts/frostline-browser/` (or `FROSTLINE_BROWSER_ARTIFACTS`).
+The validator checks the most recently started run in that directory. Previous
+runs are retained for debugging and cannot supply missing evidence on a retry.
+Use separate artifact roots for simultaneous independent test/validation jobs.
+
 Open a PR's **Checks → Browser gameplay → Summary** to retrieve the
 `frostline-browser-evidence-<attempt>` artifact. It contains the tested Gherkin,
 screenshots and action trace; run artifacts expire after 14 days. The browser

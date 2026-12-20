@@ -4,8 +4,12 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const spec = new URL('./features/browser-gameplay.feature', import.meta.url);
-const evidence = process.argv[2] || process.env.FROSTLINE_BROWSER_ARTIFACTS ||
+const evidenceRoot = process.argv[2] || process.env.FROSTLINE_BROWSER_ARTIFACTS ||
   fileURLToPath(new URL('../../artifacts/frostline-browser/', import.meta.url));
+
+const run = (await readFile(join(evidenceRoot, 'latest-run'), 'utf8')).trim();
+assert.match(run, /^run-[A-Za-z0-9]{6}$/, 'Invalid browser evidence run marker');
+const evidence = join(evidenceRoot, run);
 
 const scenarios = new Map();
 let tags = [];
@@ -26,6 +30,8 @@ for (const raw of (await readFile(spec, 'utf8')).split(/\r?\n/)) {
 assert(scenarios.size, 'No Gherkin scenarios were found');
 
 const rows = (await readFile(join(evidence, 'actions.ndjson'), 'utf8')).trim().split(/\r?\n/).map(line => JSON.parse(line));
+assert.equal(rows.at(-1)?.action, 'cleanup', 'Current browser evidence run did not finish');
+assert.equal(rows.at(-1)?.journey, 'suite', 'Current browser evidence run did not finish');
 const started = rows.filter(row => row.action === 'open home').map(row => row.journey).sort();
 const passed = rows.filter(row => row.action === 'passed').map(row => row.journey).sort();
 const expected = [...scenarios.keys()].sort();
