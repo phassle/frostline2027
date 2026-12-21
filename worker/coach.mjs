@@ -53,7 +53,14 @@ export async function coachEndpoint(request, env, provider = fetch, reserve = re
       request.headers.get('content-type')?.split(';')[0] !== 'application/json') return coachReply();
   const state = await coachInput(request);
   if (!state) return coachReply();
-  try { if (!await reserve(env.DB)) return coachReply(); } catch { return coachReply(); }
+  try {
+    if (env.COACH_IP_LIMIT) {
+      // Rate-limit the trusted Cloudflare client address without storing it in D1.
+      const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+      if (!(await env.COACH_IP_LIMIT.limit({ key: 'frostline/coach/' + ip }))?.success) return coachReply();
+    }
+    if (!await reserve(env.DB)) return coachReply();
+  } catch { return coachReply(); }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 1150);
   try {

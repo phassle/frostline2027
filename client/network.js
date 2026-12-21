@@ -72,7 +72,7 @@ if(!input)return
 peerSession=input.session;ack=acks[peerSession]||0
 let a=idUnit(input.drive)
 if(a&&a.t===side&&a.k<2&&a!==controlled&&!drivers.has(a)){drivers.set(a,input);a.dest=a.order=null}
-for(let c of (Array.isArray(input.cmds)?input.cmds:[])){if(!c)continue;
+for(let c of (Array.isArray(input.cmds)?input.cmds.slice(0,25):[])){if(!c)continue;
 if(!Number.isInteger(c.n)||c.n<=ack)continue;ack=c.n;acks[peerSession]=ack;active=true
 let k=c.k,p=c.p
 if(c.op||Number.isInteger(k)){localAction({...c,op:c.op||'buy'})}else if(Array.isArray(c.ids)&&p&&Number.isFinite(p.x)&&Number.isFinite(p.z)){
@@ -99,30 +99,32 @@ effects=effects.filter(e=>e.life>0);if(elapsed>msgEnd)$('tag').hidden=true
 function controls(){
 let input={session,drive:controlled?.id,dx:(+!!keys.d)-(+!!keys.a)+joy.x,dz:(+!!keys.s)-(+!!keys.w)+joy.z,y:yaw,tilt:pitch,shot:!!(trigger||fire||keys[' ']),cmds:queue}
 trigger=false;return {...input,offer,stamp:++stamp}}
-async function request(op,initialState){let input=op==='guest'?(direct()?{session,direct:true}:controls()):null;let res=await fetch('/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:room,token:secret,op,input:op==='guest'?input:undefined,state:op==='host'||op==='new'?(initialState??snapshot()):undefined}),signal:AbortSignal.timeout(6000)})
+async function request(op,initialState){let input=op==='guest'?(direct()?{session,direct:true}:controls()):null;let res=await fetch('/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:op==='new'?undefined:room,token:secret,op,input:op==='guest'?input:undefined,state:op==='host'||op==='new'?(initialState??snapshot()):undefined}),signal:AbortSignal.timeout(6000)})
+if(res.status===429){const e=Error('Too many requests. Try again shortly.');e.retryDelay=1000*Math.max(1,Math.min(60,Number(res.headers.get('Retry-After'))||10));throw e}
 if(!res.ok)throw Error('Server unreachable')
 let d=await res.json();if(d.error)throw Error(d.error);return d
 }
 async function sync(){
-if(!role||busy)return;busy=true
+if(!role||busy)return;busy=true;let retryDelay=0
 try{let final=ended;let d=await request(role);sentFinal=final;lastSeen=performance.now()
 if(guest()){if(!ended&&(waiting||!direct()||d.state.outcome!==null))importState(d.state);connected=d.online||direct();acceptAnswer(d.state?.answers?.[session])}
 else{players=d.players;for(let i of players){if(arena&&!ended&&!arena.teams.some(b=>b.key===i.session)){let num=addBase(i.session);say("HQ "+(num+1)+" joined")}if(i.offer)respond(i);if(!i.direct)receive(i)}connected=players.length>0;if(!arena&&connected&&!peerActive){active=true;say('Reinforcements connected')}peerActive=connected;population=players.length+1}
 let count=guest()?Number(direct()):[...channels.values()].filter(c=>c.readyState==='open').length
 $('net').textContent=room+' · '+(guest()&&!connected?'offline':population+' online')+(count?' · P2P':'')
-}catch{$('net').textContent='Reconnecting…'}finally{busy=false;if(!ended||(!guest()&&!sentFinal))setTimeout(sync,guest()?(direct()?2200:200):players.some(i=>!i.direct)?200:1200)}
+}catch(error){retryDelay=error.retryDelay||0;$('net').textContent='Reconnecting…'}finally{busy=false;if(!ended||(!guest()&&!sentFinal))setTimeout(sync,Math.max(retryDelay,guest()?(direct()?2200:200):players.some(i=>!i.direct)?200:1200))}
 }
 async function connect(op,ffa=false){
 if(busy)return;busy=true;$('status').textContent='Connecting…'
 const previous={room,secret,session};let acceptedRoom=false
 try{
 let saved=JSON.parse(localStorage.frostSave||'null')
-room=op==='new'?crypto.randomUUID().slice(0,8).toUpperCase():op==='resume'?saved.room:$('code').value.trim().toUpperCase()
+room=op==='new'?'':op==='resume'?saved.room:$('code').value.trim().toUpperCase()
 secret=op==='resume'?saved.secret:op==='guest'?(sessionStorage['guest.'+room]||crypto.randomUUID()):crypto.randomUUID()
 if(op==='guest')session=secret
 // The request draft never changes the active world, even while the relay is pending.
 const draft=ffa?initialArenaState():undefined
 let d=await request(op,draft)
+if(op==='new'){if(typeof d.code!=='string'||!/^[A-F0-9]{16}$/.test(d.code))throw Error('Room unavailable');room=d.code}
 if(op==='guest'&&d.state.arena&&!d.online)throw Error('Host offline. Ask the host to resume.')
 if(op==='guest'&&d.state.arena&&d.state.outcome!==null)throw Error('Match over. Join a new room.')
 acceptedRoom=true

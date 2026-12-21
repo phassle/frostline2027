@@ -44,6 +44,13 @@ await writeFile(cfg,JSON.stringify({
   name,main:'server/index.js',compatibility_date:'2025-11-01',
   workers_dev:true,preview_urls:false,
   vars:{COACH_JEV_ENABLED:process.env.FROSTLINE_ENABLE_JEV_COACH==='1'?'1':'0'},
+  // Each Worker binding applies across every hostname reaching this Worker.
+  // Normal multiplayer relay polls can use five requests/second per participant.
+  ratelimits:[
+    {name:'SYNC_LIMIT',namespace_id:'820911001',simple:{limit:6000,period:60}},
+    {name:'ROOM_CREATE_LIMIT',namespace_id:'820911002',simple:{limit:24,period:60}},
+    {name:'COACH_IP_LIMIT',namespace_id:'820911003',simple:{limit:6,period:60}}
+  ],
   d1_databases:[{binding:'DB',database_name:database,database_id:id}]
 }))
 const args=['deploy','--config',cfg]
@@ -62,6 +69,19 @@ if(!dry){
     for(let i=0;;i++){
       try{
         const fallbackOrigin=origin===alias||origin===previous
+        if([primary,alias,previous].includes(origin)){
+          const plain=new URL('/?delivery=1',origin)
+          const secure=plain.href
+          plain.protocol='http:'
+          const redirect=await fetch(plain,{method:'HEAD',redirect:'manual',signal:AbortSignal.timeout(8000)})
+          assert([301,302,307,308].includes(redirect.status) &&
+            new URL(redirect.headers.get('location')||'',plain).href===secure,'HTTPS upgrade unavailable on '+origin)
+          const secured=await fetch(secure,{method:'HEAD',redirect:'error',signal:AbortSignal.timeout(8000)})
+          assert(secured.ok&&/max-age=[1-9]\d*/i.test(secured.headers.get('strict-transport-security')||'')&&
+            secured.headers.get('x-frame-options')==='DENY'&&
+            (secured.headers.get('content-security-policy')||'').includes("frame-ancestors 'none'"),
+          'HTTPS response policy unavailable on '+origin)
+        }
         for(const suffix of ['/', '/?delivery=1', ...(fallbackOrigin?['/?legacy=1']:[])]){
           const expected=new URL(suffix,origin)
           const page=await fetch(expected,{redirect:'error',signal:AbortSignal.timeout(8000)})
