@@ -53,6 +53,10 @@ for (const host of hosts) {
   assert.match(response.headers.get("permissions-policy"), /camera=\(\)/);
   assert.match(response.headers.get("content-security-policy"), /frame-ancestors 'none'/);
   assert.doesNotMatch(response.headers.get("content-security-policy"), /script-src[^;]*'unsafe-inline'/);
+  const embed = await workerModule.default.fetch(new Request(url + "&embed=1"));
+  assert.equal(embed.headers.get("x-frame-options"), "SAMEORIGIN");
+  assert.match(embed.headers.get("content-security-policy"), /frame-ancestors 'self'/);
+  assert.doesNotMatch(await embed.text(), /fetch\(primary\+'\/ready'/);
   const html = await response.text();
   const inline = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
   if (host === hosts[0]) assert.equal(inline, undefined);

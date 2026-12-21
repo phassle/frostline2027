@@ -33,6 +33,8 @@ export default {async fetch(req,env){
   const url=new URL(req.url)
   const isProduction=productionHosts.has(url.hostname)
   const isTls=url.protocol==='https:'
+  const isDeliveryEmbed=(url.pathname==='/'||url.pathname==='/index.html')&&
+    url.searchParams.get('delivery')==='1'&&url.searchParams.get('embed')==='1'
   let response
   if(isProduction&&url.protocol==='http:'){
     if(req.method==='GET'||req.method==='HEAD'){
@@ -44,19 +46,19 @@ export default {async fetch(req,env){
       response=new Response('HTTPS required',{status:403,headers:{'Cache-Control':'no-store'}})
     }
   }else{
-    response=await serve(req,env,url)
+    response=await serve(req,env,url,isDeliveryEmbed)
   }
   const headers=new Headers(response.headers)
   if(isProduction&&isTls)
     headers.set('Strict-Transport-Security','max-age=31536000')
   headers.set('X-Content-Type-Options','nosniff')
   headers.set('Referrer-Policy','no-referrer')
-  headers.set('X-Frame-Options','DENY')
+  headers.set('X-Frame-Options',isDeliveryEmbed?'SAMEORIGIN':'DENY')
   headers.set('Permissions-Policy','camera=(), microphone=(), geolocation=()')
-  if(headers.get('Content-Type')?.startsWith('text/html'))headers.set('Content-Security-Policy',csp)
+  if(headers.get('Content-Type')?.startsWith('text/html'))headers.set('Content-Security-Policy',isDeliveryEmbed?csp.replace("frame-ancestors 'none'","frame-ancestors 'self'"):csp)
   return new Response(req.method==='HEAD'?null:response.body,{status:response.status,headers})
 }}
-async function serve(req,env,url){
+async function serve(req,env,url,isDeliveryEmbed){
 let path=url.pathname
 const previous=url.hostname==='frostline2027.per-hassle-1b0.workers.dev'
 const alias=url.hostname==='frostline.phasslefy.com'
@@ -64,7 +66,7 @@ if(path==='/ready' && url.hostname==='frostline.phasslefy.ai'){
   return new Response('Frostline 2027',{headers:{'Access-Control-Allow-Origin':'*','Cache-Control':'no-store'}})
 }
 // Check DNS and TLS from the player's network before leaving a working address.
-if((previous||alias) && (path==='/'||path==='/index.html') && url.searchParams.get('legacy')!=='1'){
+if(!isDeliveryEmbed && (previous||alias) && (path==='/'||path==='/index.html') && url.searchParams.get('legacy')!=='1'){
   return new Response(files['/index.html'].replace('</title>','</title>'+aliasCheck),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}})
 }
 if(path==='/sync')return relay(req,env.DB)
