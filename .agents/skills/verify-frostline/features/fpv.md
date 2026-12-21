@@ -12,6 +12,8 @@ Dismiss the tutorial, then click **FPV**. Press **F** to return to the overview.
 
 At a desktop viewport, click **FPV**. The combat reticle becomes visible and the button reads **Overview**. Press F, confirm the reticle hides and the button once again reads **FPV**.
 
+Evidence: `desktop-gameplay` in the [gameplay scenarios](../../../../tests/domains/features/browser-gameplay.feature), checkpoint `desktop-fpv.png`.
+
 ## Gotchas
 
-Start with the default selected troops. Reticle and control state are checked together so a button-label change alone cannot make the test pass.
+Start with the default selected troops or an unlocked combat unit. Dismiss dialogs and unpause before testing the keyboard shortcut. Reticle and control state are checked together so a button-label change alone cannot make the test pass.

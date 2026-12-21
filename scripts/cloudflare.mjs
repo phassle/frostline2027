@@ -49,6 +49,7 @@ await writeFile(cfg,JSON.stringify({
   ratelimits:[
     {name:'SYNC_LIMIT',namespace_id:'820911001',simple:{limit:6000,period:60}},
     {name:'ROOM_CREATE_LIMIT',namespace_id:'820911002',simple:{limit:24,period:60}},
+    {name:'GUEST_JOIN_LIMIT',namespace_id:'820911004',simple:{limit:32,period:60}},
     {name:'COACH_IP_LIMIT',namespace_id:'820911003',simple:{limit:6,period:60}}
   ],
   d1_databases:[{binding:'DB',database_name:database,database_id:id}]

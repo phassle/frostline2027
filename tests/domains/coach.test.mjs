@@ -49,6 +49,11 @@ test('server uses one fixed, budgeted choice and silently falls back', async t =
   assert.equal(await ask(request({...valid,player:'must not leave'})),null);
   assert.equal(await ask(request({...valid,scenario:['economy']})),null);
   assert.equal(await ask(request({...valid,ring:'x'.repeat(700)})),null);
+  const oversized=request();
+  oversized.headers.set('content-length','513');
+  const allow={limit:async ()=>({success:true})};
+  assert.equal(await ask(oversized,{...env,COACH_IP_LIMIT:allow},provider,()=>{assert.fail('never reserve for oversized bodies');}),null);
+
   assert.equal(calls,0);
   const limited=request();
   limited.headers.set('CF-Connecting-IP','192.0.2.42');

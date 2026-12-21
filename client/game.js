@@ -127,7 +127,10 @@ const headquarters=()=>units.filter(u=>u.k===4&&u.h>0)
 const localTeam=t=>t===seat?0:t===0?seat:t
 const faction=t=>arena?.teams[localTeam(t)]
 function saveBase(){return {cash,rally,jobs,deliveries,radarReady,radarUntil,grid,frontier}}
-function loadBase(b){({cash,rally,jobs,deliveries,radarReady,radarUntil,grid,frontier}=b)}
+function loadBase(b){
+ cash=b.cash??580;rally=b.rally??P(b.x??0,b.z??35);jobs=b.jobs??[];deliveries=b.deliveries??0
+ radarReady=b.radarReady??0;radarUntil=b.radarUntil??-1;grid=b.grid??0;frontier=b.frontier??[]
+}
 function asPlayer(n,fn){
  if(!n)return fn()
  let saved=saveBase(),b=arena.teams[n]

@@ -14,7 +14,7 @@ A browser-based winter strategy game. Command a squad from above or zoom into a 
 - **Co-op** — Share a base, army and production budget against the AI.
 - **Free for all** — Each commander gets an independent base, army, power grid and budget. The first rival starts the game. Late arrivals get 25 seconds of building protection. The last HQ standing wins.
 
-Open **Multiplayer**, create a room and share its code. Keep the host tab open. Guests connect through WebRTC when available, with a server relay as fallback. The host simulates the match. The practical player limit depends on the host device and connection.
+Open **Multiplayer**, create a room and share its code. Keep the host tab open. Guests connect through the server relay; the game does not open direct connections between player browsers. The host simulates the match. New rooms support up to eight players including the host.
 
 The host clock steps in 20 ms increments independently of rendering and network delivery. Each wake catches up at most 300 ms; paused and idle time and excess time from a suspended tab are discarded. A slow renderer does not stop the match, but the browser can suspend the host’s timers entirely.
 
