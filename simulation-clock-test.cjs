@@ -59,13 +59,13 @@ function localGame(){
   core+'\n'+network+'\n'+clock+'\n'+
   game.split('\n').filter(line=>line.startsWith('function pauseGame(')||line.startsWith('function resumeGame(')).join('\n')
  )
- return {c,evalIn,load:()=>load(),advance(ms){now=ms;timers.get(20)()},network(){timers.get(65)()},setTime(ms){now=ms},frame(){frame(now)}}
+ return {c,evalIn,load:()=>load(),advance(ms){now=ms;timers.get(20)()},setTime(ms){now=ms},frame(){frame(now)}}
 }
 const solo=localGame()
 solo.evalIn('active=true');solo.load()
 for(const ms of [5,10,15,19]){solo.setTime(ms);solo.frame()}
 close(solo.evalIn('elapsed'),0)
-solo.advance(20);solo.frame();solo.network()
+solo.advance(20);solo.frame()
 close(solo.evalIn('elapsed'),.02)
 solo.setTime(21);solo.evalIn('pauseGame()')
 solo.advance(50000)
@@ -97,38 +97,48 @@ assert.equal(lootFast.evalIn('loot[0].owner'),lootSlow.evalIn('loot[0].owner'))
 close(lootFast.evalIn('lastPickup.at'),lootSlow.evalIn('lastPickup.at'))
 assert.equal(lootFast.evalIn('army()[0].perks'),1)
 
+;(async()=>{
 const host=localGame(),guestTab=localGame()
 host.evalIn("role='host';importState(initialArenaState(),true);addBase('clock-rival')")
 guestTab.evalIn("role='guest';session='clock-rival'")
-const toHost={readyState:'open',bufferedAmount:0,send(data){toGuest.onmessage({data})}}
-const toGuest={readyState:'open',bufferedAmount:0,send(data){toHost.onmessage({data})}}
-host.c.cable=toGuest;guestTab.c.cable=toHost
-host.evalIn("wire(cable,'clock-rival')");guestTab.evalIn("wire(cable,'host')")
+let snapshot, latestInput
+for(const tab of [host,guestTab])Object.assign(tab.c,{
+ AbortSignal,setTimeout(){},fetch:async(_,init)=>{
+  const request=JSON.parse(init.body)
+  if(request.op==='host')snapshot=request.state
+  if(request.op==='guest')latestInput={...request.input,session:'clock-rival'}
+  return {ok:true,json:async()=>request.op==='host'?{players:latestInput?[latestInput]:[]}:{state:snapshot,online:true}}
+ }
+})
 host.load();guestTab.load()
-host.network()
+await host.evalIn('sync()')
+await guestTab.evalIn('sync()')
 assert.equal(guestTab.evalIn('seat'),1)
 guestTab.evalIn("send({op:'rally',p:P(18,-30)})")
-guestTab.network()
+await guestTab.evalIn('sync()')
+await host.evalIn('sync()')
 assert.equal(host.evalIn("acks['clock-rival']"),undefined,'transport only receives input')
 for(let ms=20;ms<=1000;ms+=20){
  host.advance(ms)
- if(ms%100===0){host.network();guestTab.advance(ms)}
+ if(ms%200===0){await host.evalIn('sync()');guestTab.advance(ms);await guestTab.evalIn('sync()')}
 }
 assert.equal(host.evalIn("acks['clock-rival']"),1)
 assert.equal(host.evalIn('frames'),0,'host renderer has stalled throughout')
 close(host.evalIn('elapsed'),1)
 close(guestTab.evalIn('elapsed'),1)
-host.network();host.network()
+await host.evalIn('sync()');await host.evalIn('sync()')
 close(host.evalIn('elapsed'),1)
 guestTab.advance(1020)
 close(guestTab.evalIn('elapsed'),1,'guest does not advance host time')
 host.setTime(60000);guestTab.setTime(60000)
-guestTab.network() // A connected guest sends a fresh control sample on wake.
+await guestTab.evalIn('sync()')
+await host.evalIn('sync()') // Host receives the fresh control sample on wake.
 host.advance(60000)
-host.network()
+await host.evalIn('sync()');await guestTab.evalIn('sync()')
 close(host.evalIn('elapsed'),1.3)
 close(guestTab.evalIn('elapsed'),1.3)
 console.log('PASS single simulation clock: fast frames, idle/pause/resume, 300ms catch-up cap, wave and loot timing, stalled host renderer and guest transport.')
+})().catch(error=>{console.error(error);process.exitCode=1})
 
 // Stub only the transport: exercise real room acceptance with a pending promise.
 ;(async()=>{

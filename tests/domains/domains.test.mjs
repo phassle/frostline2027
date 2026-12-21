@@ -262,8 +262,20 @@ for (const host of [ALIAS, WORKERS]) {
   });
 }
 
+const countDirectPeerConnections = page => page.evaluateOnNewDocument(() => {
+  window.__testDirectPeerConnections = 0;
+  if (typeof window.RTCPeerConnection !== 'function') return;
+  window.RTCPeerConnection = new Proxy(window.RTCPeerConnection, {
+    construct(target, args, newTarget) {
+      window.__testDirectPeerConnections++;
+      return Reflect.construct(target, args, newTarget);
+    },
+  });
+});
+
 test('multiplayer room uses the full server code when shared with a guest', { timeout: 90000 }, async () => {
   await session(async host => {
+    await countDirectPeerConnections(host);
     const url = origin(PRIMARY) + '/';
     await go(host, url);
     await at(host, url);
@@ -276,6 +288,7 @@ test('multiplayer room uses the full server code when shared with a guest', { ti
     assert.match(await host.$eval('#status', el => el.textContent), new RegExp(code));
     if (process.env.FROSTLINE_ROOM_SCREENSHOT) await host.screenshot({path:process.env.FROSTLINE_ROOM_SCREENSHOT});
     await session(async guest => {
+      await countDirectPeerConnections(guest);
       await go(guest, url);
       await at(guest, url);
       await guest.click('#skip');
@@ -285,6 +298,10 @@ test('multiplayer room uses the full server code when shared with a guest', { ti
       await guest.click('#join');
       await guest.waitForFunction(() => arena?.teams.length === 2 && seat === 1);
       await host.waitForFunction(() => arena?.teams.length === 2 && role === 'host');
+      assert.equal(await host.evaluate(() => window.__testDirectPeerConnections), 0);
+      assert.equal(await guest.evaluate(() => window.__testDirectPeerConnections), 0);
+      assert(requests.some(r => r.host === PRIMARY && r.op === 'host'));
+      assert(requests.some(r => r.host === PRIMARY && r.op === 'guest'));
     });
   });
 });

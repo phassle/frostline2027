@@ -14,6 +14,7 @@ const COACH_MODEL = 'jev-1.16.0';
 const COACH_URL = 'https://api.typesafe.ai/v1/systemone';
 const coachReply = (answer = null) => Response.json({ answer }, { headers: { 'cache-control': 'no-store' } });
 async function coachInput(request) {
+  if (Number(request.headers.get('content-length')) > 512) return null;
   const reader = request.body?.getReader();
   if (!reader) return null;
   let size = 0, text = '';
@@ -32,6 +33,7 @@ async function coachInput(request) {
         !Object.entries(coachValues).every(([key, options]) => options.includes(value[key]))) return null;
     return Object.fromEntries(['scenario', ...Object.keys(coachValues)].map(key => [key, value[key]]));
   } catch { return null; }
+  finally { reader.releaseLock(); }
 }
 async function reserveCoachBudget(db) {
   const now = Date.now(), day = Math.floor(now / 86400000), minute = Math.floor(now / 60000);
@@ -51,15 +53,15 @@ export async function coachEndpoint(request, env, provider = fetch, reserve = re
   if (request.method !== 'POST' || env?.COACH_JEV_ENABLED !== '1' || !env?.TYPESAFE_API_KEY || !env?.DB ||
       request.headers.get('origin') !== new URL(request.url).origin ||
       request.headers.get('content-type')?.split(';')[0] !== 'application/json') return coachReply();
-  const state = await coachInput(request);
-  if (!state) return coachReply();
+  let state;
   try {
     if (env.COACH_IP_LIMIT) {
       // Rate-limit the trusted Cloudflare client address without storing it in D1.
       const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
       if (!(await env.COACH_IP_LIMIT.limit({ key: 'frostline/coach/' + ip }))?.success) return coachReply();
     }
-    if (!await reserve(env.DB)) return coachReply();
+    state = await coachInput(request);
+    if (!state || !await reserve(env.DB)) return coachReply();
   } catch { return coachReply(); }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 1150);
