@@ -2,7 +2,9 @@
   "name": "frostline-browser-checks",
   "private": true,
   "scripts": {
-    "test": "node --test --test-concurrency=1 domains.test.mjs coach.test.mjs",
+    "test": "node --test --test-concurrency=1 domain-routing.test.mjs domains.test.mjs coach.test.mjs",
+    "test:routing": "node --test --test-concurrency=1 domain-routing.test.mjs coach.test.mjs",
+    "test:multiplayer": "node --test domains.test.mjs",
     "test:gameplay": "node --test gameplay.test.mjs",
     "test:playwright": "playwright test --config playwright.config.cjs"
   },
