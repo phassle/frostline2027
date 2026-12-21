@@ -11,6 +11,24 @@ permissions:
 
 jobs:
   verify:
+    # Preserve the existing required check and publish dependency. Fail closed
+    # even when an upstream verification job failed, was skipped or cancelled.
+    if: ${{ always() }}
+    needs: [verify-core, verify-domain-browser, verify-multiplayer-browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Require every verification job to pass
+        env:
+          CORE: ${{ needs.verify-core.result }}
+          ROUTING: ${{ needs.verify-domain-browser.result }}
+          MULTIPLAYER: ${{ needs.verify-multiplayer-browser.result }}
+        run: |
+          printf 'Game and Worker: %s\nDomain and coach: %s\nMultiplayer: %s\n' "$CORE" "$ROUTING" "$MULTIPLAYER"
+          test "$CORE" = success && test "$ROUTING" = success && test "$MULTIPLAYER" = success
+
+  verify-core:
+    name: Verify game rules and Worker
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -36,12 +54,46 @@ jobs:
           node scripts/validate-artifact.mjs
           npm install --prefix "$RUNNER_TEMP/cf" --ignore-scripts --no-audit --no-fund wrangler@4.176.0
           PATH="$RUNNER_TEMP/cf/node_modules/.bin:$PATH" node scripts/cloudflare.mjs --dry-run
-      - name: Run local domain and multiplayer resume tests in Chromium
-        env:
-          FROSTLINE_ISOLATED_CONTAINER: '1'
+
+  verify-domain-browser:
+    name: Domains and coach
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      FROSTLINE_ISOLATED_CONTAINER: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install pinned Chromium and build the local Worker
         run: |
           npm ci --prefix tests/domains --ignore-scripts --no-audit --no-fund
-          npm test --prefix tests/domains
+          bash scripts/build.sh
+      - name: Run Domains and coach checks
+        run: npm run test:routing --prefix tests/domains
+
+  verify-multiplayer-browser:
+    name: Multiplayer browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      FROSTLINE_ISOLATED_CONTAINER: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install pinned Chromium and build the local Worker
+        run: |
+          npm ci --prefix tests/domains --ignore-scripts --no-audit --no-fund
+          bash scripts/build.sh
+      - name: Run Multiplayer browser checks
+        run: npm run test:multiplayer --prefix tests/domains
 
   browser-regressions:
     name: Browser gameplay
@@ -91,10 +143,14 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
-  mobile-hud:
-    name: Mobile HUD
+  mobile-hud-shard:
+    name: Mobile HUD (${{ matrix.shard }})
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [layout, controls]
     steps:
       - uses: actions/checkout@v6
         with:
@@ -103,10 +159,25 @@ jobs:
         with:
           node-version: '24'
       - name: Install Chromium and exercise mobile layout
+        env:
+          FROSTLINE_HUD_SHARD: ${{ matrix.shard }}
         run: |
           npm ci --prefix tests/domains --ignore-scripts --no-audit --no-fund
           bash scripts/build.sh
           node --test tests/domains/mobile-hud.test.mjs
+
+  # Keep the existing named release gate and require both independent shards.
+  mobile-hud:
+    name: Mobile HUD
+    needs: [mobile-hud-shard]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Require both HUD scenarios
+        env:
+          SHARDS: ${{ needs.mobile-hud-shard.result }}
+        run: test "$SHARDS" = success
 
   mobile-radar:
     name: Mobile radar (Playwright)

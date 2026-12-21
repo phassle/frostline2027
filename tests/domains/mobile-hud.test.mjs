@@ -4,6 +4,12 @@ import { createServer } from 'node:http';
 import chromium from '@sparticuz/chromium';
 import puppeteer from 'puppeteer-core';
 
+const shard=process.env.FROSTLINE_HUD_SHARD??'all';
+assert(['all','layout','controls'].includes(shard),'Unknown mobile HUD shard');
+const mainLayouts=[[320,568],[430,820],[844,390]];
+const controlLayout=[[390,505]];
+const layouts=shard==='layout'?mainLayouts:shard==='controls'?controlLayout:[...mainLayouts,...controlLayout];
+
 test('map-first portrait controls work at in-app viewport sizes', {timeout:140000}, async t=>{
   const {default:worker}=await import('../../dist/server/index.js');
   const baseline=process.env.MOBILE_HUD_BASELINE ? (await import(process.env.MOBILE_HUD_BASELINE)).default : null;
@@ -61,13 +67,13 @@ test('map-first portrait controls work at in-app viewport sizes', {timeout:14000
     const combat=document.querySelector('#attack').getBoundingClientRect();
     return { coverage:+(taken/4800).toFixed(3), attackInViewport:combat.width>0&&combat.right<=w&&combat.bottom<=h };
   });
-  if(baseline){
+  if(baseline&&shard!=='layout'){
     showBaseline=true;await enter(390,505);
     t.diagnostic('Before '+JSON.stringify(await measure()));
     if(process.env.MOBILE_HUD_BEFORE)await p.screenshot({path:process.env.MOBILE_HUD_BEFORE});
     showBaseline=false;
   }
-  for(const [w,h] of [[320,568],[430,820],[844,390],[390,505]]){
+  for(const [w,h] of layouts){
     await enter(w,h);
     await Promise.all([
       p.waitForSelector('#touch-build',{visible:true}),p.waitForSelector('#build',{hidden:true}),
@@ -78,8 +84,12 @@ test('map-first portrait controls work at in-app viewport sizes', {timeout:14000
     assert(metric.attackInViewport);
     t.diagnostic(JSON.stringify({w,h,...metric}));
   }
-  // Use the already verified 390×505 campaign for the interaction checks.
   mark('Fresh campaign layout checks complete');
+  if(shard==='layout'){
+    assert.deepEqual(errors,[]);
+    return;
+  }
+  // Use the already verified 390×505 campaign for the interaction checks.
   if(process.env.MOBILE_HUD_SCREENSHOT)await p.screenshot({path:process.env.MOBILE_HUD_SCREENSHOT});
   await p.click('#touch-goals');await p.waitForSelector('#intel',{visible:true});
   await p.click('#touch-build');await p.waitForSelector('#intel',{hidden:true});
