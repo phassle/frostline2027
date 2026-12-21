@@ -50,6 +50,17 @@ test('server uses one fixed, budgeted choice and silently falls back', async t =
   assert.equal(await ask(request({...valid,scenario:['economy']})),null);
   assert.equal(await ask(request({...valid,ring:'x'.repeat(700)})),null);
   assert.equal(calls,0);
+  const limited=request();
+  limited.headers.set('CF-Connecting-IP','192.0.2.42');
+  const deny={limit:async ({key})=>{
+    assert.equal(key,'frostline/coach/192.0.2.42');
+    return {success:false};
+  }};
+  let spent=0;
+  assert.equal(await ask(limited,{...env,COACH_IP_LIMIT:deny},provider,()=>{spent++;return true;}),null);
+  assert.equal(spent,0);
+  assert.equal(calls,0);
+
   assert.equal(await ask(request(),env,async()=>Response.json({model:'jev-1.16.0',answers:{tip:{choice:'attack',confidence:.99}}}),()=>true),null);
   assert.equal(await ask(request(),env,async()=>Response.json({model:'jev-1.16.0',answers:{tip:{choice:'invest',confidence:.4}}}),()=>true),null);
   assert.equal(await ask(request(),env,async()=>{throw Error('offline')},()=>true),null);

@@ -69,7 +69,7 @@ if(path==='/ready' && url.hostname==='frostline.phasslefy.ai'){
 if(!isDeliveryEmbed && (previous||alias) && (path==='/'||path==='/index.html') && url.searchParams.get('legacy')!=='1'){
   return new Response(files['/index.html'].replace('</title>','</title>'+aliasCheck),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}})
 }
-if(path==='/sync')return relay(req,env.DB)
+if(path==='/sync')return relay(req,env.DB,env)
 if(path==='/coach-tip')return coachEndpoint(req,env)
 if(path==='/opening-poster.webp')return new Response(Uint8Array.from(atob('${poster}'),c=>c.charCodeAt(0)),{headers:{'Content-Type':'image/webp','Cache-Control':'no-cache'}})
 if(path==='/')path='/index.html'

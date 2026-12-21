@@ -234,7 +234,7 @@ for (const host of [ALIAS, WORKERS]) {
       await page.click('#newWorld');
       await page.waitForFunction(() => document.getElementById('setup').hidden);
       const room = await page.evaluate(() => JSON.parse(localStorage.frostSave).room);
-      assert.match(room, /^[A-Z0-9]{8}$/);
+      assert.match(room, /^[A-F0-9]{16}$/);
       assert(requests.some(r => r.host === host && r.op === 'new'));
 
       // The room exists in the same fixture D1, but the host key must not
@@ -261,3 +261,30 @@ for (const host of [ALIAS, WORKERS]) {
     });
   });
 }
+
+test('multiplayer room uses the full server code when shared with a guest', { timeout: 90000 }, async () => {
+  await session(async host => {
+    const url = origin(PRIMARY) + '/';
+    await go(host, url);
+    await at(host, url);
+    await host.click('#skip');
+    await host.click('#net');
+    await host.click('#duel');
+    await host.waitForFunction(() => document.getElementById('setup').hidden);
+    const code = await host.evaluate(() => JSON.parse(localStorage.frostSave).room);
+    assert.match(code, /^[A-F0-9]{16}$/);
+    assert.match(await host.$eval('#status', el => el.textContent), new RegExp(code));
+    if (process.env.FROSTLINE_ROOM_SCREENSHOT) await host.screenshot({path:process.env.FROSTLINE_ROOM_SCREENSHOT});
+    await session(async guest => {
+      await go(guest, url);
+      await at(guest, url);
+      await guest.click('#skip');
+      await guest.click('#net');
+      await guest.type('#code', code);
+      assert.equal(await guest.$eval('#code', el => el.value), code);
+      await guest.click('#join');
+      await guest.waitForFunction(() => arena?.teams.length === 2 && seat === 1);
+      await host.waitForFunction(() => arena?.teams.length === 2 && role === 'host');
+    });
+  });
+});
